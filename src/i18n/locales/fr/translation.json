@@ -1,0 +1,173 @@
+{
+  "menu": {
+    "dashboard": "Tableau de bord",
+    "loans": "Demandes de prêts",
+    "loanTypes": "Types de prêts",
+    "repayments": "Remboursements",
+    "users": "Utilisateurs",
+    "documents": "Documents",
+    "settings": "Paramètres",
+    "admin": "Administration"
+  },
+  "dashboard": {
+    "title": "Tableau de bord administrateur",
+    "refresh": "Actualiser",
+    "newLoan": "Nouveau prêt",
+    "totalLoans": "Total des prêts",
+    "approvedLoans": "Prêts approuvés",
+    "pendingLoans": "En attente",
+    "rejectedLoans": "Prêts rejetés",
+    "monthlyApprovedLoans": "Montant des prêts approuvés par mois",
+    "last12Months": "Derniers 12 mois",
+    "recentLoanRequests": "Demandes de prêt récentes",
+    "viewAllRequests": "Voir toutes les demandes",
+    "noRecentLoans": "Aucune demande de prêt récente",
+    "loanStatus": "Statut des prêts",
+    "loanTypes": "Types de prêts",
+    "systemAlerts": "Alertes système",
+    "allAlerts": "Toutes les alertes",
+    "missingDocuments": "{{count}} dossier(s) de prêt avec documents manquants",
+    "systemUpdate": "Mise à jour du système prévue demain à {{time}}",
+    "lastUpdate": "Dernière mise à jour: {{time}}",
+    "welcome": "Bonjour {{name}} 👋",
+    "welcomeMessage": "Bienvenue sur votre tableau de bord. Voici un aperçu de votre situation financière.",
+    "totalAmount": "Montant total emprunté",
+    "nextPayment": "Prochaine échéance",
+    "noPayment": "Aucune échéance",
+    "averageAmount": "Moyenne par prêt",
+    "lastRequest": "Dernière demande",
+    "noRequest": "Aucune demande"
+  },
+  "settings": {
+    "title": "Paramètres du système",
+    "save": "Sauvegarder",
+    "saving": "Sauvegarde...",
+    "success": "Paramètres sauvegardés avec succès",
+    "error": "Erreur lors de la sauvegarde des paramètres",
+    "email": {
+      "title": "Configuration Email",
+      "smtp_host": "Serveur SMTP",
+      "smtp_port": "Port SMTP",
+      "smtp_user": "Utilisateur SMTP",
+      "smtp_password": "Mot de passe SMTP",
+      "from_email": "Email d'expédition",
+      "from_name": "Nom d'expédition"
+    },
+    "loan": {
+      "title": "Configuration des Prêts",
+      "min_amount": "Montant minimum (€)",
+      "max_amount": "Montant maximum (€)",
+      "default_interest_rate": "Taux d'intérêt par défaut (%)",
+      "max_duration": "Durée maximale (mois)",
+      "min_monthly_income": "Revenu mensuel minimum (€)"
+    },
+    "system": {
+      "title": "Configuration Système",
+      "maintenance_mode": "Mode maintenance",
+      "allow_new_registrations": "Autoriser les nouvelles inscriptions",
+      "max_documents_size": "Taille maximale des documents (MB)",
+      "allowed_document_types": "Types de documents autorisés"
+    }
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "success": "Opération réussie",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "view": "Voir",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "noData": "Aucune donnée disponible",
+    "perPage": "par page",
+    "of": "sur",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "first": "Premier",
+    "last": "Dernier",
+    "yes": "Oui",
+    "no": "Non",
+    "status": {
+      "active": "Actif",
+      "inactive": "Inactif",
+      "pending": "En attente",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "completed": "Terminé"
+    }
+  },
+  "tables": {
+    "loans": {
+      "id": "ID",
+      "user": "Utilisateur",
+      "amount": "Montant",
+      "type": "Type",
+      "status": "Statut",
+      "date": "Date",
+      "actions": "Actions"
+    },
+    "users": {
+      "id": "ID",
+      "name": "Nom",
+      "email": "Email",
+      "role": "Rôle",
+      "status": "Statut",
+      "createdAt": "Créé le",
+      "actions": "Actions"
+    },
+    "repayments": {
+      "id": "ID",
+      "loan": "Prêt",
+      "amount": "Montant",
+      "dueDate": "Date d'échéance",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "documents": {
+      "id": "ID",
+      "name": "Nom",
+      "type": "Type",
+      "size": "Taille",
+      "uploadedAt": "Téléchargé le",
+      "status": "Statut",
+      "actions": "Actions"
+    }
+  },
+  "forms": {
+    "required": "Ce champ est requis",
+    "invalidEmail": "Email invalide",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "minLength": "Minimum {{count}} caractères",
+    "maxLength": "Maximum {{count}} caractères",
+    "minValue": "Valeur minimum : {{value}}",
+    "maxValue": "Valeur maximum : {{value}}",
+    "submit": "Soumettre",
+    "reset": "Réinitialiser"
+  },
+  "auth": {
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "register": "Inscription",
+    "forgotPassword": "Mot de passe oublié",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "resetPasswordEmailSent": "Un email contenant votre nouveau mot de passe a été envoyé à votre adresse email.",
+    "resetPasswordError": "Une erreur est survenue lors de la réinitialisation du mot de passe.",
+    "forgotPasswordInstructions": "Entrez votre adresse email pour recevoir un nouveau mot de passe.",
+    "backToLogin": "Retour à la connexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "rememberMe": "Se souvenir de moi"
+  },
+  "notifications": {
+    "success": "Succès",
+    "error": "Erreur",
+    "warning": "Attention",
+    "info": "Information"
+  }
+} 
