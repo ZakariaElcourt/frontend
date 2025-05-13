@@ -21,7 +21,7 @@ const LoanDetail = () => {
     const fetchLoanDetails = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`/api/admin/loans/${loanId}`, {
+        const response = await axios.get(`/api/client/loans/${loanId}`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
             'Accept': 'application/json'

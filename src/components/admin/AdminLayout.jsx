@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
 import { 
   FiHome, 
   FiCreditCard, 
@@ -10,7 +11,11 @@ import {
   FiX,
   FiBell,
   FiList,
-  FiDollarSign
+  FiDollarSign,
+  FiMessageCircle,
+  FiSend,
+  FiMaximize2,
+  FiMinimize2
 } from 'react-icons/fi';
 
 const AdminLayout = () => {
@@ -19,9 +24,19 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   
+  // États pour le chatbot
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [message, setMessage] = useState('');
+  const [chatHistory, setChatHistory] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  
   // Récupérer les informations de l'utilisateur admin
   const userString = localStorage.getItem('user');
   const user = userString ? JSON.parse(userString) : null;
+  const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
   
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
@@ -31,6 +46,117 @@ const AdminLayout = () => {
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
+  };
+  
+  // Fonctions pour le chatbot
+  const toggleChat = () => {
+    setIsOpen(!isOpen);
+    setIsMinimized(false);
+  };
+
+  const toggleMinimize = () => {
+    setIsMinimized(!isMinimized);
+  };
+
+  // Configuration des headers avec le token d'authentification
+  const config = {
+    headers: { Authorization: `Bearer ${token}` }
+  };
+
+  // URL du backend
+  const API_URL = 'http://localhost:5000';
+
+  // Charger l'historique des conversations
+  const loadChatHistory = async () => {
+    if (!user || !token) return;
+    
+    try {
+      const response = await axios.get(`${API_URL}/api/chatbot/history`, config);
+      if (response.data.success) {
+        // Convertir l'historique au format d'affichage
+        const formattedHistory = response.data.history.map(item => ({
+          user: item.user,
+          assistant: item.assistant,
+          timestamp: new Date(item.timestamp)
+        }));
+        setChatHistory(formattedHistory);
+        scrollToBottom();
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement de l\'historique:', error);
+    }
+  };
+
+  // Charger l'historique au montage du composant
+  useEffect(() => {
+    if (isOpen && user) {
+      loadChatHistory();
+    }
+  }, [isOpen, user]);
+
+  // Faire défiler jusqu'au dernier message
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Scroll vers le bas à chaque nouveau message
+  useEffect(() => {
+    scrollToBottom();
+  }, [chatHistory]);
+
+  // Mettre le focus sur l'input quand le chat est ouvert
+  useEffect(() => {
+    if (isOpen && !isMinimized) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen, isMinimized]);
+
+  // Envoyer un message au chatbot
+  const sendMessage = async (e) => {
+    e.preventDefault();
+    
+    if (!message.trim() || !user || !token) return;
+    
+    // Ajouter le message de l'utilisateur à l'historique
+    const newMessage = {
+      user: message,
+      timestamp: new Date()
+    };
+    
+    setChatHistory(prev => [...prev, newMessage]);
+    setMessage('');
+    setIsLoading(true);
+    
+    try {
+      const response = await axios.post(`${API_URL}/api/chatbot/message`, 
+        { message: message.trim() }, 
+        config
+      );
+      
+      if (response.data.success) {
+        // Ajouter la réponse du bot à l'historique
+        setChatHistory(prev => [
+          ...prev, 
+          { 
+            ...newMessage,
+            assistant: response.data.response,
+            contextData: response.data.contextData
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Erreur lors de l\'envoi du message:', error);
+      // Ajouter un message d'erreur à l'historique
+      setChatHistory(prev => [
+        ...prev, 
+        {
+          ...newMessage,
+          assistant: "Une erreur est survenue. Veuillez réessayer plus tard."
+        }
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Menu items for admin
@@ -250,6 +376,121 @@ const AdminLayout = () => {
           <Outlet />
         </main>
       </div>
+      
+      {/* Chatbot intégré directement dans le layout */}
+      {user && (
+        <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+          {/* Bouton pour ouvrir/fermer le chatbot */}
+          <button
+            className="bg-blue-600 text-white rounded-full p-3 shadow-lg hover:bg-blue-700 transition-all"
+            onClick={toggleChat}
+            aria-label="Ouvrir le chat"
+          >
+            <FiMessageCircle size={24} />
+          </button>
+
+          {/* Fenêtre du chatbot */}
+          {isOpen && (
+            <div 
+              className={`bg-white rounded-lg shadow-xl flex flex-col overflow-hidden transition-all duration-300 mr-2 mb-2 border border-gray-200
+                ${isMinimized 
+                  ? 'w-72 h-12' 
+                  : 'w-80 sm:w-96 h-96 sm:h-[450px]'
+                }`}
+            >
+              {/* En-tête du chatbot */}
+              <div className="bg-blue-600 text-white p-3 flex justify-between items-center">
+                <h3 className="font-medium">Assistant virtuel</h3>
+                <div className="flex space-x-1">
+                  <button
+                    onClick={toggleMinimize}
+                    className="p-1 hover:bg-blue-700 rounded"
+                    aria-label={isMinimized ? "Agrandir" : "Réduire"}
+                  >
+                    {isMinimized ? <FiMaximize2 size={16} /> : <FiMinimize2 size={16} />}
+                  </button>
+                  <button
+                    onClick={toggleChat}
+                    className="p-1 hover:bg-blue-700 rounded"
+                    aria-label="Fermer"
+                  >
+                    <FiX size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Corps du chatbot (caché si minimisé) */}
+              {!isMinimized && (
+                <>
+                  {/* Historique des conversations */}
+                  <div className="flex-1 p-3 overflow-y-auto bg-gray-50">
+                    {chatHistory.length === 0 ? (
+                      <div className="text-center text-gray-500 py-4">
+                        Bonjour ! Comment puis-je vous aider aujourd'hui ?
+                      </div>
+                    ) : (
+                      chatHistory.map((chat, index) => (
+                        <div key={index} className="mb-4">
+                          {/* Message de l'utilisateur */}
+                          <div className="flex justify-end mb-2">
+                            <div className="bg-blue-600 text-white rounded-lg py-2 px-3 max-w-[80%]">
+                              {chat.user}
+                            </div>
+                          </div>
+                          
+                          {/* Réponse du chatbot */}
+                          {chat.assistant && (
+                            <div className="flex justify-start">
+                              <div className="bg-gray-200 rounded-lg py-2 px-3 max-w-[80%]">
+                                {chat.assistant}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                    
+                    {/* Indicateur de chargement */}
+                    {isLoading && (
+                      <div className="flex justify-start mb-2">
+                        <div className="bg-gray-200 rounded-lg py-2 px-3 flex items-center space-x-2">
+                          <div className="animate-spin h-4 w-4 border-2 border-blue-500 rounded-full border-t-transparent"></div>
+                          <span>Réflexion en cours...</span>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Référence pour le défilement automatique */}
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Formulaire de saisie */}
+                  <form onSubmit={sendMessage} className="border-t border-gray-200 p-3 bg-white">
+                    <div className="flex rounded-md border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                      <input
+                        type="text"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Posez votre question..."
+                        className="flex-1 p-2 outline-none"
+                        ref={inputRef}
+                        disabled={isLoading}
+                      />
+                      <button
+                        type="submit"
+                        className="bg-blue-600 text-white p-2 disabled:bg-blue-400"
+                        disabled={!message.trim() || isLoading}
+                      >
+                        <FiSend size={20} />
+                      </button>
+                    </div>
+                  </form>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -127,11 +127,22 @@ const Dashboard = () => {
           // Calculer des statistiques sur les prêts
           const pendingLoans = loans.filter(loan => loan.status === 'en_attente').length;
           if (pendingLoans > 0) {
-            setAlerts(current => [...current, {
-              id: 'pending_loans',
-              type: 'info',
-              message: `Vous avez ${pendingLoans} demande${pendingLoans > 1 ? 's' : ''} de prêt en cours d'évaluation`
-            }]);
+            setAlerts(current => {
+              // Vérifier si une alerte avec cet ID existe déjà
+              const alertExists = current.some(alert => alert.id === 'pending_loans');
+              
+              // Si l'alerte existe déjà, ne pas l'ajouter à nouveau
+              if (alertExists) {
+                return current;
+              }
+              
+              // Sinon, ajouter la nouvelle alerte
+              return [...current, {
+                id: 'pending_loans',
+                type: 'info',
+                message: `Vous avez ${pendingLoans} demande${pendingLoans > 1 ? 's' : ''} de prêt en cours d'évaluation`
+              }];
+            });
           }
         }
         
