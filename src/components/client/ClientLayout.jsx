@@ -21,8 +21,10 @@ import {
   Minimize2, 
   ChevronDown,
   Loader,
-  Bot
+  Bot,
+  ArrowUp
 } from 'lucide-react';
+import './chatbot.css';
 
 const ClientLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -35,8 +37,13 @@ const ClientLayout = () => {
   const [message, setMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const messagesEndRef = useRef(null);
+  const chatContainerRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Charger l'historique au montage du composant et lors de l'ouverture initiale du chat
+  const [historyLoaded, setHistoryLoaded] = useState(false);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -79,6 +86,7 @@ const ClientLayout = () => {
       if (response.data.success) {
         // Convertir l'historique au format d'affichage
         const formattedHistory = response.data.history.map(item => ({
+          id: item.id || Math.random().toString(36).substring(2, 9),
           user: item.user,
           assistant: item.assistant,
           timestamp: new Date(item.timestamp)
@@ -91,22 +99,41 @@ const ClientLayout = () => {
     }
   };
 
-  // Charger l'historique au montage du composant
+  // Charger l'historique au montage du composant et lors de l'ouverture initiale du chat
   useEffect(() => {
-    if (isOpen && user) {
+    if (isOpen && user && !historyLoaded) {
       loadChatHistory();
+      setHistoryLoaded(true);
     }
-  }, [isOpen, user]);
+    
+    // Réinitialiser le flag lorsque le chat est fermé
+    if (!isOpen) {
+      setHistoryLoaded(false);
+    }
+  }, [isOpen, user, historyLoaded]);
 
   // Faire défiler jusqu'au dernier message
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
   };
 
-  // Scroll vers le bas à chaque nouveau message
-  useEffect(() => {
-    scrollToBottom();
-  }, [chatHistory]);
+  // Scroll vers le haut
+  const scrollToTop = () => {
+    chatContainerRef.current?.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  // Détecter le défilement pour afficher ou masquer le bouton de retour en haut
+  const handleScroll = () => {
+    if (chatContainerRef.current) {
+      const { scrollTop } = chatContainerRef.current;
+      setShowScrollTop(scrollTop > 300);
+    }
+  };
 
   // Mettre le focus sur l'input quand le chat est ouvert
   useEffect(() => {
@@ -128,9 +155,35 @@ const ClientLayout = () => {
 
   // Formater des messages pour un meilleur affichage
   const formatMessage = (text) => {
+    if (!text) return '';
+    
     // Détection des URL et ajout des liens cliquables
     const urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, (url) => `<a href="${url}" target="_blank" class="text-blue-600 hover:underline">${url}</a>`);
+    let formattedText = text.replace(urlRegex, (url) => `<a href="${url}" target="_blank" class="text-blue-600 hover:underline">${url}</a>`);
+    
+    // Mise en forme du texte avec markdown léger
+    // Gras
+    formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Italique
+    formattedText = formattedText.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    
+    // Listes à puces
+    formattedText = formattedText.replace(/^- (.+)$/gm, '<li>$1</li>');
+    formattedText = formattedText.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+    
+    // Listes numérotées
+    formattedText = formattedText.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+    formattedText = formattedText.replace(/(<li>.*<\/li>)/gs, '<ol>$1</ol>');
+    
+    // Paragraphes
+    formattedText = formattedText.replace(/\n\n/g, '</p><p>');
+    formattedText = `<p>${formattedText}</p>`;
+    
+    // Correction des doubles balises de listes
+    formattedText = formattedText.replace(/<\/ul><ul>/g, '');
+    formattedText = formattedText.replace(/<\/ol><ol>/g, '');
+    
+    return formattedText;
   };
 
   // Formater la date pour l'affichage
@@ -144,14 +197,21 @@ const ClientLayout = () => {
     
     if (!message.trim() || !user) return;
     
-    // Ajouter le message de l'utilisateur à l'historique
-    const newMessage = {
-      user: message,
+    // Créer un ID unique pour ce message
+    const messageId = Math.random().toString(36).substring(2, 9);
+    
+    // Afficher immédiatement le message de l'utilisateur
+    const userMessage = {
+      id: messageId,
+      user: message.trim(),
       timestamp: new Date()
     };
     
-    setChatHistory(prev => [...prev, newMessage]);
+    setChatHistory(prev => [...prev, userMessage]);
     setMessage('');
+    scrollToBottom();
+    
+    // Indiquer que nous attendons une réponse
     setIsLoading(true);
     
     try {
@@ -161,12 +221,14 @@ const ClientLayout = () => {
       );
       
       if (response.data.success) {
-        // Ajouter la réponse du bot à l'historique
+        // Ajouter uniquement la réponse du bot à l'historique
+        // Le message utilisateur a déjà été ajouté
         setChatHistory(prev => [
-          ...prev, 
+          ...prev,
           { 
-            ...newMessage,
+            id: messageId + '-response',
             assistant: response.data.response,
+            timestamp: new Date(),
             contextData: response.data.contextData
           }
         ]);
@@ -177,12 +239,14 @@ const ClientLayout = () => {
       setChatHistory(prev => [
         ...prev, 
         {
-          ...newMessage,
-          assistant: "Une erreur est survenue. Veuillez réessayer plus tard."
+          id: messageId + '-response',
+          assistant: "Une erreur est survenue. Veuillez réessayer plus tard.",
+          timestamp: new Date()
         }
       ]);
     } finally {
       setIsLoading(false);
+      scrollToBottom();
     }
   };
 
@@ -356,14 +420,16 @@ const ClientLayout = () => {
         </div>
       </footer>
       
-      {/* Chatbot intégré directement dans le layout */}
+      {/* Chatbot */}
       {user && (
         <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
           {/* Bouton pour ouvrir/fermer le chatbot */}
           <button
-            className="bg-blue-600 text-white rounded-full p-3 shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center"
+            className={`bg-blue-600 text-white rounded-full p-3 shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center ${
+              chatHistory.length > 0 && !isOpen ? 'animate-pulse' : ''
+            }`}
             onClick={toggleChat}
-            aria-label="Ouvrir le chat"
+            aria-label={isOpen ? "Fermer le chat" : "Ouvrir le chat"}
           >
             {!isOpen ? (
               <MessageCircle size={24} />
@@ -375,10 +441,10 @@ const ClientLayout = () => {
           {/* Fenêtre du chatbot */}
           {isOpen && (
             <div 
-              className={`bg-white rounded-lg shadow-xl flex flex-col overflow-hidden transition-all duration-300 mr-2 mb-2 border border-gray-200
+              className={`bg-white rounded-lg shadow-xl flex flex-col overflow-hidden transition-all duration-300 mr-2 mb-2 border border-gray-200 animate-slideIn
                 ${isMinimized 
                   ? 'w-72 h-12' 
-                  : 'w-80 sm:w-96 h-96 sm:h-[450px]'
+                  : 'w-80 sm:w-96 h-[440px] sm:h-[500px]'
                 }`}
             >
               {/* En-tête du chatbot */}
@@ -409,56 +475,113 @@ const ClientLayout = () => {
               {!isMinimized && (
                 <>
                   {/* Historique des conversations */}
-                  <div className="flex-1 p-3 overflow-y-auto bg-gray-50">
-                    {chatHistory.length === 0 ? (
-                      <div className="text-center text-gray-500 py-4">
-                        <Bot size={36} className="inline-block text-blue-500 mb-2" />
-                        <p className="font-medium">Bienvenue dans le chat!</p>
-                        <p className="text-sm">Comment puis-je vous aider aujourd'hui?</p>
-                      </div>
-                    ) : (
-                      chatHistory.map((chat, index) => (
-                        <div key={index} className="mb-4">
-                          {/* Message de l'utilisateur */}
-                          <div className="flex justify-end mb-2">
-                            <div className="flex flex-col items-end">
-                              <div className="bg-blue-600 text-white rounded-lg py-2 px-3 max-w-[80%] shadow-sm">
-                                {chat.user}
-                              </div>
-                              <span className="text-xs text-gray-500 mt-1 mr-1">
-                                {formatTime(chat.timestamp)}
-                              </span>
-                            </div>
-                          </div>
-                          
-                          {/* Réponse du chatbot */}
-                          {chat.assistant && (
-                            <div className="flex justify-start">
-                              <div className="flex flex-col">
-                                <div className="bg-white rounded-lg py-2 px-3 max-w-[80%] shadow-sm border border-gray-200">
-                                  <div 
-                                    dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
-                                    className="prose prose-sm max-w-none"
-                                  />
-                                </div>
-                                <span className="text-xs text-gray-500 mt-1 ml-1">
-                                  {formatTime(chat.timestamp)}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))
+                  <div 
+                    className="flex-1 p-3 overflow-y-auto bg-gray-50"
+                    ref={chatContainerRef}
+                    onScroll={handleScroll}
+                  >
+                    {/* Bouton de défilement vers le haut */}
+                    {showScrollTop && (
+                      <button
+                        onClick={scrollToTop}
+                        className="fixed z-10 right-6 top-24 bg-blue-500 text-white rounded-full p-2 shadow-md hover:bg-blue-600 transition-all"
+                        aria-label="Retour en haut"
+                      >
+                        <ArrowUp size={18} />
+                      </button>
                     )}
                     
-                    {/* Indicateur de chargement */}
-                    {isLoading && (
-                      <div className="flex justify-start mb-2">
-                        <div className="bg-white rounded-lg py-2 px-3 flex items-center space-x-2 shadow-sm border border-gray-200">
-                          <Loader size={16} className="animate-spin text-blue-600" />
-                          <span className="text-gray-600">En train de réfléchir...</span>
-                        </div>
+                    {chatHistory.length === 0 ? (
+                      <div className="text-center py-6 flex flex-col items-center">
+                        <Bot size={48} className="text-blue-500 mb-3" />
+                        <p className="font-medium text-gray-700">Bienvenue dans le chat!</p>
+                        <p className="text-sm text-gray-500 mt-1 max-w-xs text-center">
+                          Je suis votre assistant personnel pour vos demandes de crédit. Je peux vous aider avec:
+                        </p>
+                        <ul className="text-sm text-gray-600 mt-3 text-left space-y-2 w-full max-w-xs">
+                          <li className="flex items-start">
+                            <div className="bg-blue-100 rounded-full p-1 mr-2 mt-0.5">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            Des informations sur vos prêts actuels
+                          </li>
+                          <li className="flex items-start">
+                            <div className="bg-blue-100 rounded-full p-1 mr-2 mt-0.5">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            Des conseils pour vos demandes de prêt
+                          </li>
+                          <li className="flex items-start">
+                            <div className="bg-blue-100 rounded-full p-1 mr-2 mt-0.5">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            Des réponses à vos questions générales
+                          </li>
+                        </ul>
                       </div>
+                    ) : (
+                      <>
+                        {chatHistory.map((chat) => (
+                          <div key={chat.id} className="mb-5 animate-fadeIn">
+                            {/* Message de l'utilisateur */}
+                            {chat.user && (
+                              <div className="flex justify-end mb-3">
+                                <div className="flex flex-col items-end">
+                                  <div className="bg-blue-600 text-white rounded-2xl rounded-tr-sm py-3 px-4 max-w-[85%] shadow-sm">
+                                    <p className="text-sm">{chat.user}</p>
+                                  </div>
+                                  <span className="text-xs text-gray-500 mt-1 mr-1">
+                                    {formatTime(chat.timestamp)}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                            
+                            {/* Réponse du chatbot */}
+                            {chat.assistant && (
+                              <div className="flex justify-start mb-1">
+                                <div className="flex items-start">
+                                  <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2 mt-1">
+                                    <Bot size={16} className="text-blue-600" />
+                                  </div>
+                                  <div className="flex flex-col">
+                                    <div className="bg-white rounded-2xl rounded-tl-sm py-3 px-4 max-w-[85%] shadow-sm border border-gray-100">
+                                      <div 
+                                        dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
+                                        className="prose prose-sm max-w-none text-gray-700 text-sm"
+                                      />
+                                    </div>
+                                    <span className="text-xs text-gray-500 mt-1 ml-1">
+                                      {formatTime(chat.timestamp)}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                        
+                        {/* Indicateur de chargement */}
+                        {isLoading && (
+                          <div className="flex justify-start mb-3">
+                            <div className="flex items-start">
+                              <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+                                <Bot size={16} className="text-blue-600" />
+                              </div>
+                              <div className="bg-white rounded-2xl rounded-tl-sm py-3 px-4 flex items-center space-x-2 shadow-sm border border-gray-100">
+                                <Loader size={14} className="animate-spin text-blue-600" />
+                                <span className="text-gray-600 text-sm">En train de réfléchir...</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </>
                     )}
                     
                     {/* Référence pour le défilement automatique */}
@@ -467,22 +590,22 @@ const ClientLayout = () => {
 
                   {/* Formulaire de saisie */}
                   <form onSubmit={sendMessage} className="border-t border-gray-200 p-3 bg-white">
-                    <div className="flex rounded-md border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                    <div className="flex rounded-lg border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all shadow-sm hover:shadow">
                       <input
                         type="text"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Écrivez votre message..."
-                        className="flex-1 p-2 outline-none"
+                        placeholder="Posez votre question..."
+                        className="flex-1 p-3 outline-none text-sm"
                         ref={inputRef}
                         disabled={isLoading}
                       />
                       <button
                         type="submit"
-                        className="bg-blue-600 text-white p-2 disabled:bg-blue-400 hover:bg-blue-700 transition-colors"
+                        className="bg-blue-600 text-white p-3 disabled:bg-blue-400 hover:bg-blue-700 transition-colors"
                         disabled={!message.trim() || isLoading}
                       >
-                        <Send size={20} />
+                        <Send size={18} />
                       </button>
                     </div>
                   </form>

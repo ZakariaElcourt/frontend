@@ -19,6 +19,7 @@ import RepaymentsList from './components/admin/RepaymentsList';
 import LatePaymentsList from './components/admin/LatePaymentsList';
 import ClientRepayments from './components/admin/ClientRepayments';
 import DocumentsManagement from './components/admin/DocumentsManagement';
+import AdminProfile from './components/admin/Profile';
 import './index.css';
 
 // Composant pour les routes protégées
@@ -75,6 +76,7 @@ function App() {
           <Route path="users" element={<UsersList />} />
           <Route path="users/:userId" element={<UserForm />} />
           <Route path="documents" element={<DocumentsManagement />} />
+          <Route path="profile" element={<AdminProfile />} />
           
           {/* Nouvelles routes pour la gestion des remboursements */}
           <Route path="repayments" element={<RepaymentsList />} />

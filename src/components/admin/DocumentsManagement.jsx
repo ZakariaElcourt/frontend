@@ -12,6 +12,12 @@ const DocumentsManagement = () => {
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [filterStats, setFilterStats] = useState({
+    all: 0,
+    pending: 0,
+    rejected: 0,
+    approved: 0
+  });
 
   const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
 
@@ -63,6 +69,16 @@ const DocumentsManagement = () => {
 
       // Mettre à jour l'état avec tous les documents collectés
       setDocuments(allDocuments);
+      
+      // Calculer les statistiques pour les filtres
+      const stats = {
+        all: allDocuments.filter(doc => doc.loan_status !== 'approuvé').length,
+        pending: allDocuments.filter(doc => doc.loan_status === 'en_attente').length,
+        rejected: allDocuments.filter(doc => doc.loan_status === 'rejeté').length,
+        approved: allDocuments.filter(doc => doc.loan_status === 'approuvé').length
+      };
+      setFilterStats(stats);
+      
       console.log(`${allDocuments.length} documents récupérés au total`);
       
     } catch (err) {
@@ -137,6 +153,36 @@ const DocumentsManagement = () => {
     return mimeType === 'application/pdf';
   };
 
+  const getStatusBadge = (status) => {
+    if (!status) return null;
+    
+    let color, text;
+    
+    switch(status) {
+      case 'en_attente':
+        color = 'bg-yellow-100 text-yellow-800 border-yellow-300';
+        text = 'En attente';
+        break;
+      case 'approuvé':
+        color = 'bg-green-100 text-green-800 border-green-300';
+        text = 'Approuvé';
+        break;
+      case 'rejeté':
+        color = 'bg-red-100 text-red-800 border-red-300';
+        text = 'Rejeté';
+        break;
+      default:
+        color = 'bg-gray-100 text-gray-800 border-gray-300';
+        text = status;
+    }
+    
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${color}`}>
+        {text}
+      </span>
+    );
+  };
+
   const filteredDocuments = documents
     .filter(doc => {
       // Filtrer par terme de recherche
@@ -149,71 +195,157 @@ const DocumentsManagement = () => {
       const matchesSearch = searchTerm === '' || searchFields.some(field => field.includes(searchTerm.toLowerCase()));
       
       // Filtrer par statut du prêt
-      const matchesFilter = filter === 'all' || 
-        (filter === 'approved' && doc.loan_status === 'approuvé') ||
-        (filter === 'pending' && doc.loan_status === 'en_attente') ||
-        (filter === 'rejected' && doc.loan_status === 'rejeté');
+      let matchesFilter;
+      
+      if (filter === 'all') {
+        // Pour le filtre 'all', exclure les documents des prêts approuvés
+        matchesFilter = doc.loan_status !== 'approuvé';
+      } else if (filter === 'approved') {
+        // Montrer explicitement les documents des prêts approuvés lorsque ce filtre est sélectionné
+        matchesFilter = doc.loan_status === 'approuvé';
+      } else if (filter === 'pending') {
+        matchesFilter = doc.loan_status === 'en_attente';
+      } else if (filter === 'rejected') {
+        matchesFilter = doc.loan_status === 'rejeté';
+      }
       
       return matchesSearch && matchesFilter;
     });
 
   return (
-    <div className="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-8">Gestion des Documents</h1>
+    <div className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Gestion des Documents</h1>
       
       {/* Filtres et recherche */}
-      <div className="flex flex-col md:flex-row justify-between mb-6 space-y-4 md:space-y-0">
-        <div className="relative w-full md:w-64">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <FiSearch className="h-5 w-5 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            placeholder="Rechercher..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        
-        <div className="flex space-x-2">
-          <div className="relative w-48">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <FiFilter className="h-5 w-5 text-gray-400" />
+      <div className="bg-white rounded-lg shadow-sm p-5 mb-6">
+        <div className="flex flex-col space-y-5 lg:flex-row lg:space-y-0 lg:space-x-5 lg:justify-between">
+          <div className="relative w-full lg:w-80">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <FiSearch className="h-4 w-4 text-gray-500" />
             </div>
-            <select
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="all">Tous les prêts</option>
-              <option value="approved">Prêts approuvés</option>
-              <option value="pending">Prêts en attente</option>
-              <option value="rejected">Prêts rejetés</option>
-            </select>
+            <input
+              type="text"
+              className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              placeholder="Rechercher un document..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
           
-          <button
-            onClick={fetchDocuments}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            <FiRefreshCw className="mr-2 -ml-1 h-4 w-4" />
-            Actualiser
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setFilter('all')}
+              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
+                filter === 'all' 
+                  ? 'bg-blue-100 text-blue-800 border border-blue-300' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              Documents actifs
+              {filterStats.all > 0 && (
+                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                  filter === 'all' ? 'bg-blue-200' : 'bg-gray-200'
+                }`}>
+                  {filterStats.all}
+                </span>
+              )}
+            </button>
+            
+            <button
+              onClick={() => setFilter('pending')}
+              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
+                filter === 'pending' 
+                  ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              En attente
+              {filterStats.pending > 0 && (
+                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                  filter === 'pending' ? 'bg-yellow-200' : 'bg-gray-200'
+                }`}>
+                  {filterStats.pending}
+                </span>
+              )}
+            </button>
+            
+            <button
+              onClick={() => setFilter('rejected')}
+              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
+                filter === 'rejected' 
+                  ? 'bg-red-100 text-red-800 border border-red-300' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              Rejetés
+              {filterStats.rejected > 0 && (
+                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                  filter === 'rejected' ? 'bg-red-200' : 'bg-gray-200'
+                }`}>
+                  {filterStats.rejected}
+                </span>
+              )}
+            </button>
+            
+            <button
+              onClick={() => setFilter('approved')}
+              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
+                filter === 'approved' 
+                  ? 'bg-green-100 text-green-800 border border-green-300' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              Archivés
+              {filterStats.approved > 0 && (
+                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                  filter === 'approved' ? 'bg-green-200' : 'bg-gray-200'
+                }`}>
+                  {filterStats.approved}
+                </span>
+              )}
+            </button>
+            
+            <button
+              onClick={fetchDocuments}
+              className="inline-flex items-center px-4 py-2.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+            >
+              <FiRefreshCw className="mr-2 -ml-1 h-4 w-4" />
+              Actualiser
+            </button>
+          </div>
         </div>
       </div>
+      
+      {/* Message explicatif sur le filtre actif */}
+      {filter && (
+        <div className="mb-6 bg-blue-50 rounded-lg shadow-sm p-4 border border-blue-100">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <FiInfo className="h-5 w-5 text-blue-500" />
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-blue-700 font-medium">
+                {filter === 'all' && "Affichage des documents actifs (prêts en cours et rejetés). Les documents des prêts approuvés sont archivés."}
+                {filter === 'approved' && "Affichage des documents archivés associés aux prêts approuvés."}
+                {filter === 'pending' && "Affichage uniquement des documents associés aux prêts en attente."}
+                {filter === 'rejected' && "Affichage uniquement des documents associés aux prêts rejetés."}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Affichage des résultats */}
       {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
-          <span className="ml-3 text-gray-700">Chargement des documents...</span>
+        <div className="flex justify-center items-center h-64 bg-white rounded-lg shadow-sm p-6">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <span className="ml-4 text-gray-700 font-medium">Chargement des documents...</span>
         </div>
       ) : error ? (
-        <div className="rounded-md bg-red-50 p-4">
+        <div className="rounded-lg bg-red-50 p-6 shadow-sm border border-red-100">
           <div className="flex">
             <div className="flex-shrink-0">
-              <FiAlertTriangle className="h-5 w-5 text-red-400" aria-hidden="true" />
+              <FiAlertTriangle className="h-6 w-6 text-red-500" aria-hidden="true" />
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-red-800">Erreur</h3>
@@ -223,7 +355,7 @@ const DocumentsManagement = () => {
               <div className="mt-4">
                 <button
                   type="button"
-                  className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  className="inline-flex items-center px-3.5 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-150"
                   onClick={fetchDocuments}
                 >
                   <FiRefreshCw className="-ml-0.5 mr-2 h-4 w-4" aria-hidden="true" />
@@ -234,39 +366,39 @@ const DocumentsManagement = () => {
           </div>
         </div>
       ) : filteredDocuments.length === 0 ? (
-        <div className="text-center py-12 bg-white shadow rounded-lg">
+        <div className="text-center py-16 bg-white shadow-sm rounded-lg border border-gray-100">
           <FiFile className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">Aucun document trouvé</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <h3 className="mt-3 text-base font-medium text-gray-900">Aucun document trouvé</h3>
+          <p className="mt-2 text-sm text-gray-500">
             Aucun document ne correspond à vos critères de recherche.
           </p>
         </div>
       ) : (
-        <div className="bg-white shadow rounded-lg overflow-hidden">
+        <div className="bg-white shadow-sm rounded-lg overflow-hidden border border-gray-100">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Document
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Client
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Type de prêt
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Date d'ajout
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredDocuments.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-gray-50">
+                  <tr key={doc.id} className="hover:bg-gray-50 transition-colors duration-150">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center bg-blue-100 rounded-md">
@@ -276,40 +408,58 @@ const DocumentsManagement = () => {
                           <div className="text-sm font-medium text-gray-900 truncate max-w-xs">
                             {doc.original_name || 'Sans nom'}
                           </div>
-                          <div className="text-sm text-gray-500">
-                            {doc.document_type || 'Document'}
+                          <div className="text-xs text-gray-500 mt-0.5 flex items-center">
+                            <span className="mr-2">{doc.document_type || 'Document'}</span>
+                            {getStatusBadge(doc.loan_status)}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <FiUser className="h-4 w-4 text-gray-400 mr-2" />
-                        <div className="text-sm text-gray-900">{doc.client_name}</div>
+                        <div className="flex-shrink-0 h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-500">
+                          <FiUser className="h-4 w-4" />
+                        </div>
+                        <div className="ml-3">
+                          <div className="text-sm font-medium text-gray-900">{doc.client_name}</div>
+                          <div className="text-xs text-gray-500 mt-0.5">ID: {doc.user_id}</div>
+                        </div>
                       </div>
-                      <div className="text-xs text-gray-500">ID: {doc.user_id}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{doc.loan_type || 'Non spécifié'}</div>
-                      <div className="text-xs text-gray-500">
-                        <Link to={`/admin/loans/${doc.loan_id}`} className="text-blue-600 hover:text-blue-800 flex items-center mt-1">
+                      <div className="flex flex-col">
+                        <div className="text-sm font-medium text-gray-900 mb-1">{doc.loan_type || 'Non spécifié'}</div>
+                        <Link 
+                          to={`/admin/loans/${doc.loan_id}`} 
+                          className="text-xs text-blue-600 hover:text-blue-800 flex items-center transition-colors duration-150 w-max"
+                        >
                           <FiInfo className="mr-1 h-3.5 w-3.5" /> Détails du prêt
                         </Link>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <FiCalendar className="h-4 w-4 text-gray-400 mr-2" />
-                        <div className="text-sm text-gray-900">{formatDate(doc.uploaded_at || doc.submitted_at)}</div>
+                        <div className="flex-shrink-0 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center text-blue-500">
+                          <FiCalendar className="h-4 w-4" />
+                        </div>
+                        <div className="ml-3 text-sm text-gray-900">{formatDate(doc.uploaded_at || doc.submitted_at)}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <button
-                        onClick={() => previewDocument(doc.id)}
-                        className="text-blue-600 hover:text-blue-900 flex items-center"
-                      >
-                        <FiEye className="mr-1 h-4 w-4" /> Visualiser
-                      </button>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center space-x-3">
+                        <button
+                          onClick={() => previewDocument(doc.id)}
+                          className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-blue-600 bg-white hover:bg-blue-50 transition-colors duration-150"
+                        >
+                          <FiEye className="mr-1.5 h-4 w-4" /> Visualiser
+                        </button>
+                        <button
+                          onClick={() => downloadDocument(doc.id)}
+                          className="inline-flex items-center text-gray-500 hover:text-gray-700 transition-colors duration-150"
+                        >
+                          <FiDownload className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -332,21 +482,21 @@ const DocumentsManagement = () => {
                   href={previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  className="inline-flex items-center px-3.5 py-1.5 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-150"
                 >
                   <FiExternalLink className="mr-1.5 h-4 w-4" />
                   Ouvrir
                 </a>
                 <Link
                   to={`/admin/loans/${selectedDocument.loan_id}`}
-                  className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  className="inline-flex items-center px-3.5 py-1.5 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-150"
                 >
                   <FiArrowRight className="mr-1.5 h-4 w-4" />
                   Voir le prêt
                 </Link>
                 <button
                   onClick={closePreview}
-                  className="inline-flex items-center justify-center rounded-md text-gray-400 hover:text-gray-500 focus:outline-none"
+                  className="inline-flex items-center justify-center rounded-md text-gray-400 hover:text-gray-500 focus:outline-none transition-colors duration-150"
                 >
                   <span className="sr-only">Fermer</span>
                   <FiX className="h-6 w-6" />
@@ -368,7 +518,7 @@ const DocumentsManagement = () => {
                     className="w-full h-full border-none"
                   />
                 ) : (
-                  <div className="text-center p-10 bg-white rounded shadow">
+                  <div className="text-center p-10 bg-white rounded-lg shadow-sm">
                     <FiFile className="mx-auto h-12 w-12 text-gray-400 mb-4" />
                     <p className="text-lg text-gray-900 font-medium mb-2">
                       Aperçu non disponible
@@ -380,7 +530,7 @@ const DocumentsManagement = () => {
                 )}
               </div>
             </div>
-            <div className="px-6 py-3 bg-gray-50 text-right">
+            <div className="px-6 py-4 bg-gray-50 text-right rounded-b-lg">
               <div className="text-sm text-gray-500">
                 Document lié au prêt #{selectedDocument.loan_id} • Client: {selectedDocument.client_name}
               </div>
