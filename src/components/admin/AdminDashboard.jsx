@@ -58,7 +58,6 @@ const AdminDashboard = () => {
   const [monthlyAmounts, setMonthlyAmounts] = useState([]);
   const [recentLoans, setRecentLoans] = useState([]);
   const [filteredRecentLoans, setFilteredRecentLoans] = useState([]);
-  const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -109,7 +108,6 @@ const AdminDashboard = () => {
         setMonthlyAmounts(cachedData.monthly);
         setRecentLoans(cachedData.recentLoans);
         setFilteredRecentLoans(cachedData.recentLoans);
-        setAlerts(cachedData.alerts);
         setLoading(false);
         return;
       }
@@ -130,14 +128,12 @@ const AdminDashboard = () => {
         statsResponse,
         typesResponse,
         monthlyResponse,
-        recentLoansResponse,
-        alertsResponse
+        recentLoansResponse
       ] = await Promise.all([
         api.get('/loans/stats'),
         api.get('/loans/types'),
         api.get('/loans/monthly'),
-        api.get('/loans'),
-        api.get('/alerts')
+        api.get('/loans')
       ]);
       
       // Traitement des données
@@ -146,7 +142,6 @@ const AdminDashboard = () => {
         types: typesResponse.data.success ? typesResponse.data.data : [],
         monthly: monthlyResponse.data.success ? monthlyResponse.data.data : [],
         recentLoans: [],
-        alerts: alertsResponse.data.success ? alertsResponse.data.data : []
       };
 
       if (recentLoansResponse.data.success) {
@@ -169,7 +164,6 @@ const AdminDashboard = () => {
       setMonthlyAmounts(newData.monthly);
       setRecentLoans(newData.recentLoans);
       setFilteredRecentLoans(newData.recentLoans);
-      setAlerts(newData.alerts);
       
       setRetryCount(0);
       
@@ -693,58 +687,6 @@ const AdminDashboard = () => {
                 type="bar" 
                 height="100%" 
               />
-            </div>
-          </div>
-
-          {/* Alertes système */}
-          <div className="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-medium text-gray-900 flex items-center">
-                <FiBell className="mr-2" />
-                Alertes système
-              </h3>
-              <Link to="/admin/alerts" className="text-sm text-blue-600 hover:text-blue-800">
-                Toutes les alertes
-              </Link>
-            </div>
-            <div className="space-y-3">
-              {alerts && alerts.length > 0 ? alerts.map((alert, index) => (
-                <div 
-                  key={alert.id || index} 
-                  className={`p-3 rounded-lg flex items-start ${
-                    alert.type === 'error' 
-                      ? 'bg-red-50 border-l-4 border-red-500' 
-                      : alert.type === 'warning'
-                        ? 'bg-yellow-50 border-l-4 border-yellow-500'
-                        : 'bg-blue-50 border-l-4 border-blue-500'
-                  }`}
-                >
-                  <span 
-                    className={`h-5 w-5 flex-shrink-0 mr-3 ${
-                      alert.type === 'error' 
-                        ? 'text-red-500' 
-                        : alert.type === 'warning'
-                          ? 'text-yellow-500'
-                          : 'text-blue-500'
-                    }`}
-                  >
-                    {alert.type === 'error' 
-                      ? <FiAlertCircle className="h-5 w-5" /> 
-                      : alert.type === 'warning'
-                        ? <FiAlertTriangle className="h-5 w-5" />
-                        : <FiInfo className="h-5 w-5" />
-                    }
-                  </span>
-                  <div className="flex-1">
-                    <div className="text-sm font-medium text-gray-900">{alert.message}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{alert.date ? new Date(alert.date).toLocaleString('fr-FR') : new Date().toLocaleString('fr-FR')}</div>
-                  </div>
-                </div>
-              )) : (
-                <div className="text-center py-4 text-gray-500">
-                  Aucune alerte système
-                </div>
-              )}
             </div>
           </div>
         </div>

@@ -299,7 +299,7 @@ const Dashboard = () => {
       {/* Actions rapides */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Actions rapides</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-3 md:grid-cols-3 gap-4">
           <Link to="/client/loan-request" 
             className="bg-white p-4 rounded-lg shadow-sm hover:shadow transition-shadow border border-gray-200 flex flex-col items-center justify-center">
             <div className="h-12 w-12 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full mb-2">
@@ -322,14 +322,6 @@ const Dashboard = () => {
               <FiUser size={24} />
             </div>
             <span className="text-sm font-medium text-gray-900">Mon profil</span>
-          </Link>
-          
-          <Link to="/client/documents" 
-            className="bg-white p-4 rounded-lg shadow-sm hover:shadow transition-shadow border border-gray-200 flex flex-col items-center justify-center">
-            <div className="h-12 w-12 flex items-center justify-center bg-purple-100 text-purple-600 rounded-full mb-2">
-              <FiPaperclip size={24} />
-            </div>
-            <span className="text-sm font-medium text-gray-900">Documents</span>
           </Link>
         </div>
       </div>
