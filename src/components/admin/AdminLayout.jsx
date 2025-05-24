@@ -143,7 +143,7 @@ const AdminLayout = () => {
   // Faire défiler jusqu'au dernier message
   const scrollToBottom = () => {
     setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
 
@@ -560,7 +560,7 @@ const AdminLayout = () => {
                       <>
                         {chatHistory.map((chat) => (
                           <div key={chat.id} className="mb-5 animate-fadeIn">
-                            {/* Message de l'utilisateur */}
+                          {/* Message de l'utilisateur */}
                             {chat.user && (
                               <div className="flex justify-end mb-3">
                                 <div className="flex flex-col items-end">
@@ -570,12 +570,12 @@ const AdminLayout = () => {
                                   <span className="text-xs text-gray-500 mt-1 mr-1">
                                     {new Date(chat.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                   </span>
-                                </div>
-                              </div>
+                            </div>
+                          </div>
                             )}
-                            
-                            {/* Réponse du chatbot */}
-                            {chat.assistant && (
+                          
+                          {/* Réponse du chatbot */}
+                          {chat.assistant && (
                               <div className="flex justify-start mb-1">
                                 <div className="flex items-start">
                                   <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2 mt-1">
@@ -592,25 +592,25 @@ const AdminLayout = () => {
                                       {new Date(chat.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                     </span>
                                   </div>
-                                </div>
                               </div>
-                            )}
-                          </div>
+                            </div>
+                          )}
+                        </div>
                         ))}
-                        
-                        {/* Indicateur de chargement */}
-                        {isLoading && (
+                    
+                    {/* Indicateur de chargement */}
+                    {isLoading && (
                           <div className="flex justify-start mb-3">
                             <div className="flex items-start">
                               <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2">
                                 <FiMessageCircle size={16} className="text-blue-600" />
                               </div>
                               <div className="bg-white rounded-2xl rounded-tl-sm py-3 px-4 flex items-center space-x-2 shadow-sm border border-gray-100">
-                                <div className="animate-spin h-4 w-4 border-2 border-blue-500 rounded-full border-t-transparent"></div>
+                          <div className="animate-spin h-4 w-4 border-2 border-blue-500 rounded-full border-t-transparent"></div>
                                 <span className="text-gray-600 text-sm">En train de réfléchir...</span>
                               </div>
-                            </div>
-                          </div>
+                        </div>
+                      </div>
                         )}
                       </>
                     )}

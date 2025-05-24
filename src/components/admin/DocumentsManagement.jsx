@@ -12,6 +12,10 @@ const DocumentsManagement = () => {
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [documentTypeFilter, setDocumentTypeFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('date_desc');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [filterStats, setFilterStats] = useState({
     all: 0,
     pending: 0,
@@ -195,124 +199,228 @@ const DocumentsManagement = () => {
       const matchesSearch = searchTerm === '' || searchFields.some(field => field.includes(searchTerm.toLowerCase()));
       
       // Filtrer par statut du prêt
-      let matchesFilter;
-      
+      let matchesStatusFilter;
       if (filter === 'all') {
-        // Pour le filtre 'all', exclure les documents des prêts approuvés
-        matchesFilter = doc.loan_status !== 'approuvé';
+        matchesStatusFilter = doc.loan_status !== 'approuvé';
       } else if (filter === 'approved') {
-        // Montrer explicitement les documents des prêts approuvés lorsque ce filtre est sélectionné
-        matchesFilter = doc.loan_status === 'approuvé';
+        matchesStatusFilter = doc.loan_status === 'approuvé';
       } else if (filter === 'pending') {
-        matchesFilter = doc.loan_status === 'en_attente';
+        matchesStatusFilter = doc.loan_status === 'en_attente';
       } else if (filter === 'rejected') {
-        matchesFilter = doc.loan_status === 'rejeté';
+        matchesStatusFilter = doc.loan_status === 'rejeté';
+      }
+
+      // Filtrer par type de document
+      const matchesDocumentType = documentTypeFilter === 'all' || doc.document_type === documentTypeFilter;
+
+      // Filtrer par date
+      let matchesDateFilter = true;
+      if (dateFilter !== 'all') {
+        const docDate = new Date(doc.uploaded_at || doc.submitted_at);
+        const now = new Date();
+        const daysDiff = Math.floor((now - docDate) / (1000 * 60 * 60 * 24));
+
+        switch (dateFilter) {
+          case 'today':
+            matchesDateFilter = daysDiff === 0;
+            break;
+          case 'week':
+            matchesDateFilter = daysDiff <= 7;
+            break;
+          case 'month':
+            matchesDateFilter = daysDiff <= 30;
+            break;
+          case 'old':
+            matchesDateFilter = daysDiff > 30;
+            break;
+          default:
+            matchesDateFilter = true;
+        }
       }
       
-      return matchesSearch && matchesFilter;
+      return matchesSearch && matchesStatusFilter && matchesDocumentType && matchesDateFilter;
+    })
+    .sort((a, b) => {
+      const dateA = new Date(a.uploaded_at || a.submitted_at);
+      const dateB = new Date(b.uploaded_at || b.submitted_at);
+
+      switch (sortBy) {
+        case 'date_asc':
+          return dateA - dateB;
+        case 'date_desc':
+          return dateB - dateA;
+        case 'name_asc':
+          return (a.original_name || '').localeCompare(b.original_name || '');
+        case 'name_desc':
+          return (b.original_name || '').localeCompare(a.original_name || '');
+        case 'client_asc':
+          return (a.client_name || '').localeCompare(b.client_name || '');
+        case 'client_desc':
+          return (b.client_name || '').localeCompare(a.client_name || '');
+        default:
+          return dateB - dateA;
+      }
     });
+
+  // Obtenir les types de documents uniques pour le filtre
+  const documentTypes = [...new Set(documents.map(doc => doc.document_type).filter(Boolean))];
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setFilter('all');
+    setDocumentTypeFilter('all');
+    setDateFilter('all');
+    setSortBy('date_desc');
+  };
 
   return (
     <div className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Gestion des Documents</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+        <h1 className="text-2xl font-semibold text-gray-900">Gestion des Documents</h1>
+        <div className="mt-4 sm:mt-0 flex items-center space-x-3">
+          <span className="text-sm text-gray-500">
+            {filteredDocuments.length} document{filteredDocuments.length !== 1 ? 's' : ''} trouvé{filteredDocuments.length !== 1 ? 's' : ''}
+          </span>
+          <button
+            onClick={fetchDocuments}
+            className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+          >
+            <FiRefreshCw className="mr-2 h-4 w-4" />
+            Actualiser
+          </button>
+        </div>
+      </div>
       
-      {/* Filtres et recherche */}
-      <div className="bg-white rounded-lg shadow-sm p-5 mb-6">
-        <div className="flex flex-col space-y-5 lg:flex-row lg:space-y-0 lg:space-x-5 lg:justify-between">
-          <div className="relative w-full lg:w-80">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <FiSearch className="h-4 w-4 text-gray-500" />
-            </div>
-            <input
-              type="text"
-              className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="Rechercher un document..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+      {/* Filtres principaux */}
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-200">
+        <div className="space-y-6">
+          {/* Barre de recherche et filtres rapides */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-6">
+            <div className="relative flex-1 max-w-md">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FiSearch className="h-5 w-5 text-gray-400" />
           </div>
-          
-          <div className="flex flex-wrap gap-2">
+          <input
+            type="text"
+                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-colors duration-150"
+                placeholder="Rechercher par nom, client, type..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        
+            <div className="flex items-center space-x-3">
             <button
-              onClick={() => setFilter('all')}
-              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
-                filter === 'all' 
+                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
+                  showAdvancedFilters 
                   ? 'bg-blue-100 text-blue-800 border border-blue-300' 
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              Documents actifs
-              {filterStats.all > 0 && (
-                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                  filter === 'all' ? 'bg-blue-200' : 'bg-gray-200'
-                }`}>
-                  {filterStats.all}
-                </span>
-              )}
+                    : 'bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200'
+                }`}
+              >
+                <FiFilter className="mr-2 h-4 w-4" />
+                Filtres avancés
             </button>
             
             <button
-              onClick={() => setFilter('pending')}
-              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
-                filter === 'pending' 
-                  ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' 
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              En attente
-              {filterStats.pending > 0 && (
-                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                  filter === 'pending' ? 'bg-yellow-200' : 'bg-gray-200'
-                }`}>
-                  {filterStats.pending}
-                </span>
-              )}
+                onClick={resetFilters}
+                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+              >
+                Réinitialiser
             </button>
-            
-            <button
-              onClick={() => setFilter('rejected')}
-              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
-                filter === 'rejected' 
-                  ? 'bg-red-100 text-red-800 border border-red-300' 
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              Rejetés
-              {filterStats.rejected > 0 && (
-                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                  filter === 'rejected' ? 'bg-red-200' : 'bg-gray-200'
-                }`}>
-                  {filterStats.rejected}
-                </span>
-              )}
-            </button>
-            
-            <button
-              onClick={() => setFilter('approved')}
-              className={`inline-flex items-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 ${
-                filter === 'approved' 
-                  ? 'bg-green-100 text-green-800 border border-green-300' 
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              Archivés
-              {filterStats.approved > 0 && (
-                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
-                  filter === 'approved' ? 'bg-green-200' : 'bg-gray-200'
-                }`}>
-                  {filterStats.approved}
-                </span>
-              )}
-            </button>
-            
-            <button
-              onClick={fetchDocuments}
-              className="inline-flex items-center px-4 py-2.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
-            >
-              <FiRefreshCw className="mr-2 -ml-1 h-4 w-4" />
-              Actualiser
-            </button>
+            </div>
           </div>
+
+          {/* Filtres de statut */}
+          <div className="flex flex-wrap gap-2">
+            <span className="text-sm font-medium text-gray-700 flex items-center mr-4">Statut :</span>
+            {[
+              { key: 'all', label: 'Documents actifs', color: 'blue', count: filterStats.all },
+              { key: 'pending', label: 'En attente', color: 'yellow', count: filterStats.pending },
+              { key: 'rejected', label: 'Rejetés', color: 'red', count: filterStats.rejected },
+              { key: 'approved', label: 'Archivés', color: 'green', count: filterStats.approved }
+            ].map(({ key, label, color, count }) => (
+            <button
+                key={key}
+                onClick={() => setFilter(key)}
+                className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
+                  filter === key 
+                    ? `bg-${color}-100 text-${color}-800 border border-${color}-300` 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+                {label}
+                {count > 0 && (
+                <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
+                    filter === key ? `bg-${color}-200` : 'bg-gray-200'
+                }`}>
+                    {count}
+                </span>
+              )}
+            </button>
+            ))}
+          </div>
+
+          {/* Filtres avancés */}
+          {showAdvancedFilters && (
+            <div className="border-t border-gray-200 pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label htmlFor="documentType" className="block text-sm font-medium text-gray-700 mb-2">
+                    Type de document
+                  </label>
+                  <select
+                    id="documentType"
+                    value={documentTypeFilter}
+                    onChange={(e) => setDocumentTypeFilter(e.target.value)}
+                    className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  >
+                    <option value="all">Tous les types</option>
+                    {documentTypes.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="dateFilter" className="block text-sm font-medium text-gray-700 mb-2">
+                    Période d'ajout
+                  </label>
+                  <select
+                    id="dateFilter"
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                    className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  >
+                    <option value="all">Toutes les dates</option>
+                    <option value="today">Aujourd'hui</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                    <option value="old">Plus de 30 jours</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="sortBy" className="block text-sm font-medium text-gray-700 mb-2">
+                    Trier par
+                  </label>
+                  <select
+                    id="sortBy"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  >
+                    <option value="date_desc">Date (plus récent)</option>
+                    <option value="date_asc">Date (plus ancien)</option>
+                    <option value="name_asc">Nom (A-Z)</option>
+                    <option value="name_desc">Nom (Z-A)</option>
+                    <option value="client_asc">Client (A-Z)</option>
+                    <option value="client_desc">Client (Z-A)</option>
+                  </select>
+                </div>
+              </div>
+          </div>
+          )}
         </div>
       </div>
       
@@ -447,10 +555,10 @@ const DocumentsManagement = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
-                        <button
-                          onClick={() => previewDocument(doc.id)}
+                      <button
+                        onClick={() => previewDocument(doc.id)}
                           className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-blue-600 bg-white hover:bg-blue-50 transition-colors duration-150"
-                        >
+                      >
                           <FiEye className="mr-1.5 h-4 w-4" /> Visualiser
                         </button>
                         <button
@@ -458,7 +566,7 @@ const DocumentsManagement = () => {
                           className="inline-flex items-center text-gray-500 hover:text-gray-700 transition-colors duration-150"
                         >
                           <FiDownload className="h-4 w-4" />
-                        </button>
+                      </button>
                       </div>
                     </td>
                   </tr>

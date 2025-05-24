@@ -402,40 +402,6 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Colonne de gauche - 2/3 */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Graphique d'activité de paiements */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-medium text-gray-900">Activité récente</h3>
-              <Link to="/client/loans" className="text-sm text-blue-600 hover:text-blue-800 flex items-center">
-                Voir tout <FiArrowRight className="ml-1" />
-              </Link>
-            </div>
-            
-            {/* Graphique simplifié */}
-            <div className="h-64 w-full">
-              <div className="flex h-48 items-end space-x-2">
-                {paymentHistory.map((item, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center">
-                    <div 
-                      className="w-full bg-blue-500 rounded-t-sm" 
-                      style={{ 
-                        height: `${Math.min(100, (item.amount / 500) * 100)}%`,
-                        backgroundColor: i === paymentHistory.length - 1 ? '#3b82f6' : '#93c5fd'
-                      }}
-                    ></div>
-                    <div className="text-xs mt-2 text-gray-600">{item.month}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-between mt-2">
-                <div className="text-xs text-gray-500">Paiements mensuels</div>
-                <div className="text-xs text-gray-500 font-medium">
-                  {formatCurrency(paymentHistory.reduce((sum, item) => sum + item.amount, 0))}
-                </div>
-              </div>
-            </div>
-          </div>
-          
           {/* Prêts récents */}
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="flex justify-between items-center mb-4">

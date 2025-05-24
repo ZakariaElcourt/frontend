@@ -475,10 +475,7 @@ const AdminDashboard = () => {
             <FiRefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Actualiser
           </button>
-          <Link to="/admin/loans/new" className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            <FiPlus className="h-4 w-4 mr-2" />
-            Nouveau prêt
-          </Link>
+          
         </div>
       </div>
 

@@ -251,7 +251,7 @@ const Profile = () => {
             <p className="mt-1 max-w-2xl text-sm text-gray-500">
               Informations personnelles et détails du compte
             </p>
-          </div>
+        </div>
           <button
             onClick={handleEditToggle}
             className={`${
@@ -270,39 +270,39 @@ const Profile = () => {
               </>
             )}
           </button>
-        </div>
+      </div>
 
-        {error && (
+      {error && (
           <div className="bg-red-50 border-l-4 border-red-400 p-4 mx-4 my-2">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <FiAlertCircle className="h-5 w-5 text-red-400" />
-              </div>
-              <div className="ml-3">
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <FiAlertCircle className="h-5 w-5 text-red-400" />
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-red-700">{error}</p>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {success && (
+      {success && (
           <div className="bg-green-50 border-l-4 border-green-400 p-4 mx-4 my-2">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <FiCheckCircle className="h-5 w-5 text-green-400" />
-              </div>
-              <div className="ml-3">
-                <p className="text-sm text-green-700">{success}</p>
-              </div>
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <FiCheckCircle className="h-5 w-5 text-green-400" />
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-green-700">{success}</p>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
         <div className="px-4 py-5 sm:p-6">
           {isEditing ? (
             <form onSubmit={handleProfileSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+              <div>
                   <label htmlFor="first_name" className="block text-sm font-medium text-gray-700">
                     <FiUser className="inline mr-1" /> Prénom
                   </label>
@@ -317,15 +317,15 @@ const Profile = () => {
                       disabled={loading}
                     />
                   </div>
-                </div>
+              </div>
 
                 <div>
                   <label htmlFor="last_name" className="block text-sm font-medium text-gray-700">
                     <FiUser className="inline mr-1" /> Nom
                   </label>
                   <div className="mt-1 relative rounded-md shadow-sm">
-                    <input
-                      type="text"
+                      <input
+                        type="text"
                       name="last_name"
                       id="last_name"
                       value={formData.last_name}
@@ -341,10 +341,10 @@ const Profile = () => {
                     <FiMail className="inline mr-1" /> Email
                   </label>
                   <div className="mt-1 relative rounded-md shadow-sm">
-                    <input
-                      type="email"
-                      name="email"
-                      id="email"
+                      <input
+                        type="email"
+                        name="email"
+                        id="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       className="block w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
@@ -358,18 +358,18 @@ const Profile = () => {
                     <FiPhone className="inline mr-1" /> Téléphone
                   </label>
                   <div className="mt-1 relative rounded-md shadow-sm">
-                    <input
-                      type="tel"
-                      name="phone"
-                      id="phone"
+                      <input
+                        type="tel"
+                        name="phone"
+                        id="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
                       className="block w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       disabled={loading}
-                    />
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
               <div className="mt-5 flex justify-end">
                 <button
@@ -409,14 +409,14 @@ const Profile = () => {
                   <p className="text-sm text-gray-500">Nom complet</p>
                   <p className="font-medium">{user?.first_name} {user?.last_name}</p>
                 </div>
-              </div>
+                      </div>
               <div className="flex items-center">
                 <FiMail className="w-5 h-5 text-gray-400 mr-3" />
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
                   <p className="font-medium">{user?.email}</p>
-                </div>
-              </div>
+                    </div>
+                  </div>
               <div className="flex items-center">
                 <FiPhone className="w-5 h-5 text-gray-400 mr-3" />
                 <div>
@@ -426,8 +426,8 @@ const Profile = () => {
               </div>
             </div>
           )}
-        </div>
-      </div>
+              </div>
+            </div>
 
       {/* Changement de mot de passe */}
       <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -435,21 +435,21 @@ const Profile = () => {
           <h2 className="text-lg font-medium text-gray-900">🔐 Changer de mot de passe</h2>
           <p className="mt-1 max-w-2xl text-sm text-gray-500">
             Assurez-vous de choisir un mot de passe sécurisé et unique
-          </p>
-        </div>
+                </p>
+              </div>
 
         <div className="px-4 py-5 sm:p-6">
           <form onSubmit={handlePasswordSubmit}>
             <div className="space-y-4">
               <div>
-                <label htmlFor="current_password" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="current_password" className="block text-sm font-medium text-gray-700">
                   <FiLock className="inline mr-1" /> Mot de passe actuel
-                </label>
+                  </label>
                 <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
+                      <input
                     type={showCurrentPassword ? "text" : "password"}
-                    name="current_password"
-                    id="current_password"
+                        name="current_password"
+                        id="current_password"
                     value={passwordData.current_password}
                     onChange={handlePasswordChange}
                     className="block w-full pr-10 border-gray-300 focus:ring-blue-500 focus:border-blue-500 rounded-md sm:text-sm"
@@ -463,18 +463,18 @@ const Profile = () => {
                   >
                     {showCurrentPassword ? <FiEyeOff /> : <FiEye />}
                   </button>
+                  </div>
                 </div>
-              </div>
 
               <div>
-                <label htmlFor="new_password" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="new_password" className="block text-sm font-medium text-gray-700">
                   <FiLock className="inline mr-1" /> Nouveau mot de passe
-                </label>
+                  </label>
                 <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
+                      <input
                     type={showNewPassword ? "text" : "password"}
-                    name="new_password"
-                    id="new_password"
+                        name="new_password"
+                        id="new_password"
                     value={passwordData.new_password}
                     onChange={handlePasswordChange}
                     className="block w-full pr-10 border-gray-300 focus:ring-blue-500 focus:border-blue-500 rounded-md sm:text-sm"
@@ -488,21 +488,21 @@ const Profile = () => {
                   >
                     {showNewPassword ? <FiEyeOff /> : <FiEye />}
                   </button>
-                </div>
+                    </div>
                 <p className="mt-1 text-xs text-gray-500">
                   Minimum 8 caractères, une majuscule et un caractère spécial.
                 </p>
-              </div>
+                </div>
 
               <div>
-                <label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700">
                   <FiLock className="inline mr-1" /> Confirmer le mot de passe
-                </label>
+                  </label>
                 <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
+                      <input
                     type={showConfirmPassword ? "text" : "password"}
-                    name="confirm_password"
-                    id="confirm_password"
+                        name="confirm_password"
+                        id="confirm_password"
                     value={passwordData.confirm_password}
                     onChange={handlePasswordChange}
                     className="block w-full pr-10 border-gray-300 focus:ring-blue-500 focus:border-blue-500 rounded-md sm:text-sm"

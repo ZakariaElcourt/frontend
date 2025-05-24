@@ -35,7 +35,7 @@ const LoanDetail = () => {
   });
   const [comment, setComment] = useState({
     text: '',
-    type: 'internal' // 'internal', 'employee', 'client'
+    type: 'internal' // Type par défaut: interne (visible uniquement par les administrateurs)
   });
   
   // Récupérer le token admin
@@ -649,22 +649,6 @@ const LoanDetail = () => {
                         Ajouter un commentaire
                       </h3>
                       <div className="mt-4 space-y-4">
-                        <div>
-                          <label htmlFor="comment-type" className="block text-sm font-medium text-gray-700">
-                            Type de commentaire
-                          </label>
-                          <select
-                            id="comment-type"
-                            name="type"
-                            value={comment.type}
-                            onChange={(e) => setComment({ ...comment, type: e.target.value })}
-                            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
-                          >
-                            <option value="internal">Interne (admins seulement)</option>
-                            <option value="employee">Note pour employé</option>
-                            <option value="client">Message pour le client</option>
-                          </select>
-                        </div>
                         <div>
                           <label htmlFor="comment-text" className="block text-sm font-medium text-gray-700">
                             Commentaire

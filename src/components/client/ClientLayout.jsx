@@ -115,7 +115,7 @@ const ClientLayout = () => {
   // Faire défiler jusqu'au dernier message
   const scrollToBottom = () => {
     setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
 
@@ -224,7 +224,7 @@ const ClientLayout = () => {
         // Ajouter uniquement la réponse du bot à l'historique
         // Le message utilisateur a déjà été ajouté
         setChatHistory(prev => [
-          ...prev,
+          ...prev, 
           { 
             id: messageId + '-response',
             assistant: response.data.response,
@@ -529,46 +529,46 @@ const ClientLayout = () => {
                       <>
                         {chatHistory.map((chat) => (
                           <div key={chat.id} className="mb-5 animate-fadeIn">
-                            {/* Message de l'utilisateur */}
+                          {/* Message de l'utilisateur */}
                             {chat.user && (
                               <div className="flex justify-end mb-3">
-                                <div className="flex flex-col items-end">
+                            <div className="flex flex-col items-end">
                                   <div className="bg-blue-600 text-white rounded-2xl rounded-tr-sm py-3 px-4 max-w-[85%] shadow-sm">
                                     <p className="text-sm">{chat.user}</p>
-                                  </div>
-                                  <span className="text-xs text-gray-500 mt-1 mr-1">
-                                    {formatTime(chat.timestamp)}
-                                  </span>
-                                </div>
                               </div>
+                              <span className="text-xs text-gray-500 mt-1 mr-1">
+                                {formatTime(chat.timestamp)}
+                              </span>
+                            </div>
+                          </div>
                             )}
-                            
-                            {/* Réponse du chatbot */}
-                            {chat.assistant && (
+                          
+                          {/* Réponse du chatbot */}
+                          {chat.assistant && (
                               <div className="flex justify-start mb-1">
                                 <div className="flex items-start">
                                   <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2 mt-1">
                                     <Bot size={16} className="text-blue-600" />
                                   </div>
-                                  <div className="flex flex-col">
+                              <div className="flex flex-col">
                                     <div className="bg-white rounded-2xl rounded-tl-sm py-3 px-4 max-w-[85%] shadow-sm border border-gray-100">
-                                      <div 
-                                        dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
+                                  <div 
+                                    dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
                                         className="prose prose-sm max-w-none text-gray-700 text-sm"
-                                      />
-                                    </div>
-                                    <span className="text-xs text-gray-500 mt-1 ml-1">
-                                      {formatTime(chat.timestamp)}
-                                    </span>
-                                  </div>
+                                  />
                                 </div>
+                                <span className="text-xs text-gray-500 mt-1 ml-1">
+                                  {formatTime(chat.timestamp)}
+                                </span>
+                                  </div>
                               </div>
-                            )}
-                          </div>
+                            </div>
+                          )}
+                        </div>
                         ))}
-                        
-                        {/* Indicateur de chargement */}
-                        {isLoading && (
+                    
+                    {/* Indicateur de chargement */}
+                    {isLoading && (
                           <div className="flex justify-start mb-3">
                             <div className="flex items-start">
                               <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-2">
@@ -578,8 +578,8 @@ const ClientLayout = () => {
                                 <Loader size={14} className="animate-spin text-blue-600" />
                                 <span className="text-gray-600 text-sm">En train de réfléchir...</span>
                               </div>
-                            </div>
-                          </div>
+                        </div>
+                      </div>
                         )}
                       </>
                     )}
