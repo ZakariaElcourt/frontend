@@ -15,6 +15,8 @@ import {
   FiChevronDown,
   FiChevronUp
 } from 'react-icons/fi';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const RepaymentsList = () => {
   // État local
@@ -239,47 +241,159 @@ const RepaymentsList = () => {
     }
   };
 
-  // Générer un rapport CSV des remboursements
-  const generateCSVReport = () => {
-    // Entêtes du CSV
-    const headers = ['ID', 'Client', 'Type de prêt', 'Montant', 'Date d\'échéance', 'Date de paiement', 'Statut'];
+  // Générer un rapport PDF des remboursements
+  const generatePDFReport = () => {
+    // Fonction de formatage spéciale pour PDF
+    const formatCurrencyForPdf = (amount) => {
+      const number = Number(amount);
+      const str = number.toString();
+      const parts = [];
+      for (let i = str.length; i > 0; i -= 3) {
+        const start = Math.max(0, i - 3);
+        parts.unshift(str.slice(start, i));
+      }
+      return parts.join(',') + ' DH';
+    };
     
-    // Convertir les données en format CSV
-    const csvData = filteredRepayments.map(item => [
-      item.id,
-      item.client_name,
-      item.loan_type,
-      item.amount,
-      item.due_date,
-      item.payment_date || '-',
-      item.status
+    // Créer une nouvelle instance PDF
+    const doc = new jsPDF('landscape', 'mm', 'a4');
+    
+    // Configuration des couleurs
+    const primaryColor = [41, 128, 185];
+    const secondaryColor = [52, 73, 94];
+    
+    // En-tête du document
+    doc.setFillColor(...primaryColor);
+    doc.rect(0, 0, 297, 30, 'F');
+    
+    // Logo/Titre
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('BANK AWB', 20, 18);
+    
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Rapport des Remboursements', 20, 25);
+    
+    // Date et heure d'exportation
+    const currentDate = new Date();
+    const dateStr = currentDate.toLocaleDateString('fr-FR', {
+      year: 'numeric',
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    doc.setFontSize(10);
+    doc.text(`Généré le ${dateStr}`, 200, 18);
+    
+    // Statistiques résumées
+    const totalRepayments = filteredRepayments.length;
+    const totalAmount = filteredRepayments.reduce((sum, repayment) => sum + Number(repayment.amount), 0);
+    const paidRepayments = filteredRepayments.filter(repayment => repayment.status === 'payé').length;
+    const pendingRepayments = filteredRepayments.filter(repayment => repayment.status === 'en_attente').length;
+    
+    // Boîte de résumé
+    doc.setFillColor(248, 249, 250);
+    doc.rect(20, 40, 257, 25, 'F');
+    
+    doc.setTextColor(...secondaryColor);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RÉSUMÉ EXÉCUTIF', 25, 48);
+    
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Total: ${totalRepayments}`, 25, 55);
+    doc.text(`Montant: ${formatCurrencyForPdf(totalAmount)}`, 70, 55);
+    doc.text(`Payés: ${paidRepayments}`, 140, 55);
+    doc.text(`En attente: ${pendingRepayments}`, 180, 55);
+    
+    // Tableau simple pour commencer
+    const tableHeaders = ['ID', 'Client', 'Type', 'Montant', 'Échéance', 'Statut'];
+    const tableRows = filteredRepayments.map(repayment => [
+      repayment.id.toString(),
+      repayment.client_name,
+      repayment.loan_type,
+      formatCurrencyForPdf(repayment.amount),
+      repayment.due_date ? new Date(repayment.due_date).toLocaleDateString('fr-FR') : 'N/A',
+      repayment.status
     ]);
-
-    // Ajouter les entêtes
-    csvData.unshift(headers);
     
-    // Convertir en chaîne CSV
-    const csvString = csvData.map(row => row.join(',')).join('\n');
+    autoTable(doc, {
+      head: [tableHeaders],
+      body: tableRows,
+      startY: 75,
+      styles: { 
+        fontSize: 9, 
+        cellPadding: 3,
+        lineWidth: 0.1,
+        lineColor: [200, 200, 200]
+      },
+      headStyles: { 
+        fillColor: primaryColor, 
+        textColor: [255, 255, 255], 
+        fontStyle: 'bold',
+        fontSize: 10
+      },
+      alternateRowStyles: { fillColor: [248, 249, 250] },
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' }, // ID
+        1: { cellWidth: 50 }, // Client
+        2: { cellWidth: 45 }, // Type
+        3: { cellWidth: 35, halign: 'right' }, // Montant
+        4: { cellWidth: 30, halign: 'center' }, // Échéance
+        5: { cellWidth: 25, halign: 'center' } // Statut
+      },
+      didParseCell: function(data) {
+        // Colorer les statuts
+        if (data.column.index === 5) { // Colonne Statut
+          const status = data.cell.raw;
+          if (status === 'payé') {
+            data.cell.styles.fillColor = [212, 237, 218];
+            data.cell.styles.textColor = [21, 87, 36];
+          } else if (status === 'en_attente') {
+            data.cell.styles.fillColor = [255, 243, 205];
+            data.cell.styles.textColor = [133, 77, 14];
+          }
+        }
+      },
+      margin: { left: 20, right: 20 }
+    });
     
-    // Créer un Blob et un lien de téléchargement
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
+    // Pied de page
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      
+      // Ligne de séparation
+      doc.setDrawColor(...primaryColor);
+      doc.setLineWidth(0.5);
+      doc.line(20, 190, 277, 190);
+      
+      // Informations de pied de page
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Bank AWB - Système de Gestion des Remboursements', 20, 195);
+      doc.text(`Page ${i} sur ${pageCount}`, 240, 195);
+      
+      // Note de confidentialité
+      doc.setFontSize(7);
+      doc.text('Document confidentiel - Usage interne uniquement', 20, 200);
+    }
     
-    link.setAttribute('href', url);
-    link.setAttribute('download', `remboursements_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Télécharger le PDF
+    const fileName = `rapport_remboursements_${currentDate.toISOString().split('T')[0]}.pdf`;
+    doc.save(fileName);
   };
 
   // Formater la monnaie
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
-      currency: 'EUR'
+      currency: 'MAD'
     }).format(amount);
   };
 
@@ -415,11 +529,11 @@ const RepaymentsList = () => {
               )}
             </button>
             <button
-              onClick={generateCSVReport}
+              onClick={generatePDFReport}
               className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50"
             >
               <FiDownload className="mr-2 h-4 w-4" />
-              Exporter CSV
+              Exporter PDF
             </button>
           </div>
         </div>

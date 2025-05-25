@@ -10,6 +10,8 @@ import {
   FiClock, 
   FiDownload 
 } from 'react-icons/fi';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const LoansList = () => {
   // États
@@ -166,10 +168,103 @@ const LoansList = () => {
     });
   };
   
-  // Fonction pour exporter les données au format CSV
-  const exportToCsv = () => {
-    // Créer l'en-tête
-    const headers = [
+  // Fonction pour exporter les données au format PDF
+  const exportToPdf = () => {
+    // Fonction de formatage spéciale pour PDF (évite les problèmes d'espaces)
+    const formatCurrencyForPdf = (amount) => {
+      // Formatage manuel pour éviter les problèmes d'encodage dans jsPDF
+      const number = Number(amount);
+      const str = number.toString();
+      
+      // Ajouter des virgules comme séparateurs de milliers
+      const parts = [];
+      for (let i = str.length; i > 0; i -= 3) {
+        const start = Math.max(0, i - 3);
+        parts.unshift(str.slice(start, i));
+      }
+      
+      return parts.join(',') + ' DH';
+    };
+    
+    // Créer une nouvelle instance PDF
+    const doc = new jsPDF('landscape', 'mm', 'a4');
+    
+    // Configuration des couleurs
+    const primaryColor = [41, 128, 185]; // Bleu
+    const secondaryColor = [52, 73, 94]; // Gris foncé
+    const accentColor = [231, 76, 60]; // Rouge
+    
+    // En-tête du document
+    doc.setFillColor(...primaryColor);
+    doc.rect(0, 0, 297, 30, 'F');
+    
+    // Logo/Titre
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('BANK AWB', 20, 18);
+    
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Rapport des Demandes de Prêts', 20, 25);
+    
+    // Date et heure d'exportation
+    const currentDate = new Date();
+    const dateStr = currentDate.toLocaleDateString('fr-FR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    doc.setFontSize(10);
+    doc.text(`Généré le ${dateStr}`, 200, 18);
+    
+    // Statistiques résumées
+    const totalLoans = filteredLoans.length;
+    const totalAmount = filteredLoans.reduce((sum, loan) => sum + Number(loan.amount), 0);
+    const approvedLoans = filteredLoans.filter(loan => loan.status === 'approuvé').length;
+    const pendingLoans = filteredLoans.filter(loan => loan.status === 'en_attente').length;
+    const rejectedLoans = filteredLoans.filter(loan => loan.status === 'rejeté').length;
+    
+    // Boîte de résumé
+    doc.setFillColor(248, 249, 250);
+    doc.rect(20, 40, 257, 25, 'F');
+    
+    doc.setTextColor(...secondaryColor);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('RÉSUMÉ EXÉCUTIF', 25, 48);
+    
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Total des demandes: ${totalLoans}`, 25, 55);
+    doc.text(`Montant total: ${formatCurrencyForPdf(totalAmount)}`, 80, 55);
+    doc.text(`Approuvés: ${approvedLoans}`, 180, 55);
+    doc.text(`En attente: ${pendingLoans}`, 220, 55);
+    doc.text(`Rejetés: ${rejectedLoans}`, 260, 55);
+    
+    // Filtres appliqués
+    let filtersText = 'Filtres appliqués: ';
+    const activeFilters = [];
+    if (filters.status) activeFilters.push(`Statut: ${filters.status}`);
+    if (filters.loanType) activeFilters.push(`Type: ${filters.loanType}`);
+    if (filters.minAmount) activeFilters.push(`Min: ${filters.minAmount} DH`);
+    if (filters.maxAmount) activeFilters.push(`Max: ${filters.maxAmount} DH`);
+    
+    if (activeFilters.length > 0) {
+      filtersText += activeFilters.join(', ');
+    } else {
+      filtersText += 'Aucun';
+    }
+    
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text(filtersText, 25, 61);
+    
+    // Préparation des données pour le tableau
+    const tableHeaders = [
       'ID',
       'Client',
       'Type de prêt',
@@ -179,35 +274,91 @@ const LoansList = () => {
       'Date'
     ];
     
-    // Créer les lignes de données
-    const rows = filteredLoans.map(loan => [
-      loan.id,
+    const tableRows = filteredLoans.map(loan => [
+      loan.id.toString(),
       loan.client_name,
       loan.loan_type,
-      loan.amount,
-      loan.duration,
+      formatCurrencyForPdf(loan.amount),
+      loan.duration.toString(),
       loan.status,
-      loan.date
+      loan.submitted_at ? new Date(loan.submitted_at).toLocaleDateString('fr-FR') : 
+        (loan.date ? new Date(loan.date).toLocaleDateString('fr-FR') : 'N/A')
     ]);
     
-    // Combiner l'en-tête et les lignes
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.join(','))
-    ].join('\n');
+    // Configuration du tableau
+    autoTable(doc, {
+      head: [tableHeaders],
+      body: tableRows,
+      startY: 75,
+      styles: {
+        fontSize: 9,
+        cellPadding: 3,
+        lineWidth: 0.1,
+        lineColor: [200, 200, 200]
+      },
+      headStyles: {
+        fillColor: primaryColor,
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        fontSize: 10
+      },
+      alternateRowStyles: {
+        fillColor: [248, 249, 250]
+      },
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' }, // ID
+        1: { cellWidth: 45 }, // Client
+        2: { cellWidth: 40 }, // Type
+        3: { cellWidth: 40, halign: 'right' }, // Montant (plus large)
+        4: { cellWidth: 20, halign: 'center' }, // Durée
+        5: { cellWidth: 25, halign: 'center' }, // Statut
+        6: { cellWidth: 30, halign: 'center' } // Date
+      },
+      didParseCell: function(data) {
+        // Colorer les statuts
+        if (data.column.index === 5) { // Colonne Statut
+          const status = data.cell.raw;
+          if (status === 'approuvé') {
+            data.cell.styles.fillColor = [212, 237, 218];
+            data.cell.styles.textColor = [21, 87, 36];
+          } else if (status === 'rejeté') {
+            data.cell.styles.fillColor = [248, 215, 218];
+            data.cell.styles.textColor = [114, 28, 36];
+          } else if (status === 'en_attente') {
+            data.cell.styles.fillColor = [255, 243, 205];
+            data.cell.styles.textColor = [133, 77, 14];
+          }
+        }
+      },
+      margin: { left: 20, right: 20 }
+    });
     
-    // Créer et télécharger le fichier CSV
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
+    // Pied de page
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      
+      // Ligne de séparation
+      doc.setDrawColor(...primaryColor);
+      doc.setLineWidth(0.5);
+      doc.line(20, 190, 277, 190);
+      
+      // Informations de pied de page
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Bank AWB - Système de Gestion des Prêts', 20, 195);
+      doc.text(`Page ${i} sur ${pageCount}`, 240, 195);
+      
+      // Note de confidentialité
+      doc.setFontSize(7);
+      doc.text('Document confidentiel - Usage interne uniquement', 20, 200);
+    }
     
-    link.setAttribute('href', url);
-    link.setAttribute('download', `demandes-prets-${new Date().toISOString().slice(0, 10)}.csv`);
-    link.style.visibility = 'hidden';
+    // Générer le nom du fichier
+    const fileName = `rapport_prets_${currentDate.toISOString().split('T')[0]}.pdf`;
     
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Télécharger le PDF
+    doc.save(fileName);
   };
   
   // Fonction pour afficher le statut avec icône
@@ -241,8 +392,7 @@ const LoansList = () => {
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0
+      currency: 'MAD',
     }).format(amount);
   };
   
@@ -268,11 +418,11 @@ const LoansList = () => {
         
         <div className="flex space-x-2">
           <button 
-            onClick={exportToCsv}
+            onClick={exportToPdf}
             className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             <FiDownload className="mr-2 -ml-1 h-5 w-5" />
-            Exporter
+            Exporter PDF
           </button>
           <button 
             onClick={fetchData}
@@ -347,7 +497,7 @@ const LoansList = () => {
           {/* Montant min */}
           <div>
             <label htmlFor="minAmount" className="block text-sm font-medium text-gray-700">
-              Montant min (€)
+              Montant min (DH)
             </label>
             <input 
               type="number" 
@@ -363,7 +513,7 @@ const LoansList = () => {
           {/* Montant max */}
           <div>
             <label htmlFor="maxAmount" className="block text-sm font-medium text-gray-700">
-              Montant max (€)
+              Montant max (DH)
             </label>
             <input 
               type="number" 
@@ -516,7 +666,8 @@ const LoansList = () => {
                       {getStatusBadge(loan.status)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-500">{loan.date}</div>
+                      <div className="text-sm text-gray-500">{loan.submitted_at ? new Date(loan.submitted_at).toLocaleDateString('fr-FR') : 
+                        (loan.date ? new Date(loan.date).toLocaleDateString('fr-FR') : 'N/A')}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <Link 

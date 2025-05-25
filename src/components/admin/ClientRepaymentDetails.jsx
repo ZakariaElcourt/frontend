@@ -113,7 +113,7 @@ const ClientRepaymentDetails = () => {
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
-      currency: 'EUR'
+      currency: 'MAD'
     }).format(amount);
   };
 

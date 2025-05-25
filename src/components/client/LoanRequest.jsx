@@ -139,9 +139,9 @@ const LoanRequest = () => {
         newErrors.amount = 'Le montant doit être positif';
       } else if (selectedLoanType) {
         if (amount < selectedLoanType.min_amount) {
-          newErrors.amount = `Montant minimum: ${selectedLoanType.min_amount}€`;
+          newErrors.amount = `Montant minimum: ${selectedLoanType.min_amount} DH`;
         } else if (amount > selectedLoanType.max_amount) {
-          newErrors.amount = `Montant maximum: ${selectedLoanType.max_amount}€`;
+          newErrors.amount = `Montant maximum: ${selectedLoanType.max_amount} DH`;
         }
       }
     }
@@ -322,7 +322,7 @@ const LoanRequest = () => {
               <option value="">Sélectionnez un type de prêt</option>
               {loanTypes.map(type => (
                 <option key={type.id} value={type.id}>
-                  {type.name} - Min: {type.min_amount}€, Max: {type.max_amount}€
+                  {type.name} - Min: {type.min_amount} DH, Max: {type.max_amount} DH
                 </option>
               ))}
             </select>
@@ -338,7 +338,7 @@ const LoanRequest = () => {
           {/* Montant */}
           <div>
             <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-1">
-              Montant souhaité (€)
+              Montant souhaité (DH)
             </label>
             <div className="relative">
               <input
@@ -383,7 +383,7 @@ const LoanRequest = () => {
         {/* Revenus mensuels */}
         <div className="mb-6">
           <label htmlFor="monthlyIncome" className="block text-sm font-medium text-gray-700 mb-1">
-            Revenus mensuels nets (€)
+            Revenus mensuels nets (DH)
           </label>
           <div className="relative">
             <input
@@ -485,7 +485,7 @@ const LoanRequest = () => {
           <div className="mb-6 p-4 bg-blue-50 rounded-md">
             <h3 className="text-lg font-medium text-blue-800 mb-2">Estimation de votre mensualité</h3>
             <p className="text-2xl font-bold text-blue-900">
-              {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(monthlyPayment)}
+              {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'MAD' }).format(monthlyPayment)}
               <span className="text-sm font-normal text-blue-700 ml-1">/ mois</span>
             </p>
             <p className="mt-1 text-sm text-blue-600">

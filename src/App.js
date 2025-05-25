@@ -16,7 +16,6 @@ import UsersList from './components/admin/UsersList';
 import UserForm from './components/admin/UserForm';
 import LoanTypesManagement from './components/admin/LoanTypesManagement';
 import RepaymentsList from './components/admin/RepaymentsList';
-import LatePaymentsList from './components/admin/LatePaymentsList';
 import ClientRepayments from './components/admin/ClientRepayments';
 import DocumentsManagement from './components/admin/DocumentsManagement';
 import AdminProfile from './components/admin/Profile';
@@ -80,7 +79,6 @@ function App() {
           
           {/* Nouvelles routes pour la gestion des remboursements */}
           <Route path="repayments" element={<RepaymentsList />} />
-          <Route path="repayments/late" element={<LatePaymentsList />} />
           <Route path="repayments/client/:clientId" element={<ClientRepayments />} />
         </Route>
 

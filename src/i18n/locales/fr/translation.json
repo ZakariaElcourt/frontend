@@ -55,11 +55,11 @@
     },
     "loan": {
       "title": "Configuration des Prêts",
-      "min_amount": "Montant minimum (€)",
-      "max_amount": "Montant maximum (€)",
+      "min_amount": "Montant minimum (DH)",
+      "max_amount": "Montant maximum (DH)",
       "default_interest_rate": "Taux d'intérêt par défaut (%)",
       "max_duration": "Durée maximale (mois)",
-      "min_monthly_income": "Revenu mensuel minimum (€)"
+      "min_monthly_income": "Revenu mensuel minimum (DH)"
     },
     "system": {
       "title": "Configuration Système",

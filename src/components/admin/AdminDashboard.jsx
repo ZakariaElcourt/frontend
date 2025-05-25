@@ -217,8 +217,7 @@ const AdminDashboard = () => {
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0
+      currency: 'MAD',
     }).format(amount);
   };
 
@@ -270,12 +269,27 @@ const AdminDashboard = () => {
     labels: ['Approuvés', 'En attente', 'Rejetés'],
     colors: ['#10B981', '#FBBF24', '#EF4444'],
     legend: {
-      position: 'bottom'
+      position: 'bottom',
+      fontSize: '12px'
     },
     dataLabels: {
       enabled: true,
       formatter: function(val, opts) {
-        return opts.w.globals.labels[opts.seriesIndex] + ': ' + Math.round(val) + '%';
+        // Afficher seulement le pourcentage pour éviter le débordement
+        return Math.round(val) + '%';
+      },
+      style: {
+        fontSize: '12px',
+        fontWeight: 'bold',
+        colors: ['#fff']
+      },
+      dropShadow: {
+        enabled: true,
+        top: 1,
+        left: 1,
+        blur: 1,
+        color: '#000',
+        opacity: 0.3
       }
     },
     plotOptions: {
@@ -283,16 +297,30 @@ const AdminDashboard = () => {
         expandOnClick: true,
         offsetX: 0,
         offsetY: 0,
-        customScale: 1,
+        customScale: 0.85,
         dataLabels: {
-          offset: 0
+          offset: -20,
+          minAngleToShowLabel: 25
         }
       }
     },
     stroke: {
       width: 2,
       colors: ['#fff']
-    }
+    },
+    responsive: [{
+      breakpoint: 480,
+      options: {
+        dataLabels: {
+          style: {
+            fontSize: '10px'
+          }
+        },
+        legend: {
+          fontSize: '10px'
+        }
+      }
+    }]
   };
 
   const loanStatusSeries = [
@@ -404,7 +432,7 @@ const AdminDashboard = () => {
     yaxis: {
       labels: {
         formatter: function(val) {
-          return formatCurrency(val).replace('€', '') + '€';
+          return formatCurrency(val).replace('MAD', '') + ' DH';
         }
       }
     },

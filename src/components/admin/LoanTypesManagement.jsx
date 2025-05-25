@@ -309,11 +309,11 @@ const LoanTypesManagement = () => {
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-900">
-                        {loanType.min_amount} € - {loanType.max_amount} €
+                        {loanType.min_amount} DH - {loanType.max_amount} DH
                       </div>
                       {loanType.min_income > 0 && (
                         <div className="text-xs text-gray-500">
-                          Revenu min: {loanType.min_income} €
+                          Revenu min: {loanType.min_income} DH
                         </div>
                       )}
                     </td>
@@ -412,7 +412,7 @@ const LoanTypesManagement = () => {
                   
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label htmlFor="min_amount" className="block text-sm font-medium text-gray-700">Montant minimum (€)</label>
+                      <label htmlFor="min_amount" className="block text-sm font-medium text-gray-700">Montant minimum (DH)</label>
                       <div className="mt-1 relative rounded-md shadow-sm">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                           <FiDollarSign className="text-gray-400" />
@@ -431,7 +431,7 @@ const LoanTypesManagement = () => {
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="max_amount" className="block text-sm font-medium text-gray-700">Montant maximum (€)</label>
+                      <label htmlFor="max_amount" className="block text-sm font-medium text-gray-700">Montant maximum (DH)</label>
                       <div className="mt-1 relative rounded-md shadow-sm">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                           <FiDollarSign className="text-gray-400" />
@@ -507,7 +507,7 @@ const LoanTypesManagement = () => {
                   </div>
                   
                   <div className="mb-4">
-                    <label htmlFor="min_income" className="block text-sm font-medium text-gray-700">Revenu minimum (€)</label>
+                    <label htmlFor="min_income" className="block text-sm font-medium text-gray-700">Revenu minimum (DH)</label>
                     <div className="mt-1 relative rounded-md shadow-sm">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <FiDollarSign className="text-gray-400" />
