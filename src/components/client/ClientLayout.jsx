@@ -153,7 +153,7 @@ const ClientLayout = () => {
   // Faire défiler jusqu'au dernier message
   const scrollToBottom = () => {
     setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, 50);
   };
 
@@ -236,7 +236,7 @@ const ClientLayout = () => {
     // Gras
     formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
     
-    // Italique  
+    // Italique
     formattedText = formattedText.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
     
     // Liens
@@ -707,10 +707,10 @@ const ClientLayout = () => {
                                 <div className="flex items-center">
                                   <MessageCircle size={14} className="mr-2 text-blue-500" />
                                   {suggestion}
-                                </div>
+                            </div>
                               </button>
                             ))}
-                          </div>
+                            </div>
                         )}
                       </div>
                     )}
@@ -720,22 +720,22 @@ const ClientLayout = () => {
                       <>
                         {chatHistory.map((chat, index) => (
                           <div key={chat.id} className="mb-6">
-                            {/* Message de l'utilisateur */}
+                          {/* Message de l'utilisateur */}
                             {chat.user && (
                               <div className="flex justify-end mb-4">
                                 <div className="flex flex-col items-end max-w-[80%]">
                                   <div className="bg-blue-600 text-white rounded-2xl rounded-tr-md py-3 px-4 shadow-sm">
                                     <p className="text-sm leading-relaxed">{chat.user}</p>
-                                  </div>
-                                  <span className="text-xs text-gray-500 mt-1 mr-1">
-                                    {formatTime(chat.timestamp)}
-                                  </span>
-                                </div>
                               </div>
+                              <span className="text-xs text-gray-500 mt-1 mr-1">
+                                {formatTime(chat.timestamp)}
+                              </span>
+                            </div>
+                          </div>
                             )}
-                            
-                            {/* Réponse du chatbot */}
-                            {chat.assistant && (
+                          
+                          {/* Réponse du chatbot */}
+                          {chat.assistant && (
                               <div className="flex justify-start">
                                 <div className="flex items-start max-w-[85%]">
                                   <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center mr-3 mt-1 flex-shrink-0">
@@ -743,8 +743,8 @@ const ClientLayout = () => {
                                   </div>
                                   <div className="flex flex-col w-full">
                                     <div className="bg-white rounded-2xl rounded-tl-md py-4 px-4 shadow-sm border border-gray-100">
-                                      <div 
-                                        dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
+                                  <div 
+                                    dangerouslySetInnerHTML={{ __html: formatMessage(chat.assistant) }} 
                                         className="prose prose-sm max-w-none text-gray-800 leading-relaxed"
                                       />
                                       
@@ -797,18 +797,18 @@ const ClientLayout = () => {
                                           </div>
                                         </div>
                                       )}
-                                    </div>
-                                    
-                                    <span className="text-xs text-gray-500 mt-1 ml-1">
-                                      {formatTime(chat.timestamp)}
-                                    </span>
-                                  </div>
                                 </div>
+                                    
+                                <span className="text-xs text-gray-500 mt-1 ml-1">
+                                  {formatTime(chat.timestamp)}
+                                </span>
+                                  </div>
                               </div>
-                            )}
-                          </div>
+                            </div>
+                          )}
+                        </div>
                         ))}
-                        
+                    
                         {/* Indicateur de chargement global */}
                         {isLoading && !typingMessageId && (
                           <div className="flex justify-start mb-6">
@@ -820,8 +820,8 @@ const ClientLayout = () => {
                                 <Loader size={16} className="animate-spin text-blue-600" />
                                 <span className="text-gray-600 text-sm">Je réfléchis à votre question...</span>
                               </div>
-                            </div>
-                          </div>
+                        </div>
+                      </div>
                         )}
                       </>
                     )}
@@ -836,15 +836,15 @@ const ClientLayout = () => {
                       <div className="flex items-end space-x-3">
                         <div className="flex-1">
                           <div className="relative">
-                            <input
-                              type="text"
-                              value={message}
-                              onChange={(e) => setMessage(e.target.value)}
+                      <input
+                        type="text"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
                               placeholder="Tapez votre message..."
                               className="w-full py-3 px-4 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none text-sm transition-all"
-                              ref={inputRef}
-                              disabled={isLoading}
-                            />
+                        ref={inputRef}
+                        disabled={isLoading}
+                      />
                             
                             {/* Compteur de caractères */}
                             {message.length > 0 && (
@@ -855,22 +855,22 @@ const ClientLayout = () => {
                           </div>
                         </div>
                         
-                        <button
-                          type="submit"
+                      <button
+                        type="submit"
                           className={`p-3 rounded-xl transition-all duration-200 ${
                             message.trim() && !isLoading
                               ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'
                               : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                           }`}
-                          disabled={!message.trim() || isLoading}
-                        >
+                        disabled={!message.trim() || isLoading}
+                      >
                           {isLoading ? (
                             <Loader size={18} className="animate-spin" />
                           ) : (
-                            <Send size={18} />
+                        <Send size={18} />
                           )}
-                        </button>
-                      </div>
+                      </button>
+                    </div>
                       
                       {/* Suggestions rapides en bas */}
                       {showSuggestions && chatHistory.length === 0 && (
@@ -891,7 +891,7 @@ const ClientLayout = () => {
                       <div className="text-xs text-gray-500 mt-2 text-center">
                         Assistant alimenté par l'IA • Peut faire des erreurs
                       </div>
-                    </form>
+                  </form>
                   </div>
                 </>
               )}
