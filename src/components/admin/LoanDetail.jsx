@@ -348,7 +348,7 @@ const LoanDetail = () => {
           </div>
           
           {/* Échéances de paiement */}
-          {loan.payments && loan.payments.length > 0 && (
+          {loan.status === 'approuvé' && loan.payments && loan.payments.length > 0 && (
             <div className="bg-white shadow rounded-lg overflow-hidden mb-6">
               <div className="border-b border-gray-200 px-6 py-4">
                 <h2 className="text-lg font-medium text-gray-900">Échéances de paiement</h2>
@@ -412,40 +412,6 @@ const LoanDetail = () => {
               </div>
             </div>
           )}
-          
-          {/* Documents attachés */}
-          <div className="bg-white shadow rounded-lg overflow-hidden mb-6">
-            <div className="border-b border-gray-200 px-6 py-4">
-              <h2 className="text-lg font-medium text-gray-900">Documents</h2>
-            </div>
-            
-            <div className="p-6">
-              {loan.documents && loan.documents.length > 0 ? (
-                <ul className="divide-y divide-gray-200">
-                  {loan.documents.map(doc => (
-                    <li key={doc.id} className="py-4 flex justify-between items-center">
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{doc.document_type}</p>
-                        <p className="text-sm text-gray-500">{doc.original_name}</p>
-                        <p className="text-xs text-gray-400">Ajouté le {formatDate(doc.date)}</p>
-                      </div>
-                      <button
-                        onClick={() => downloadDocument(doc.id, doc.filename)}
-                        className="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                      >
-                        <FiDownload className="mr-2 -ml-1 h-4 w-4" />
-                        Télécharger
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-gray-500">Aucun document attaché à cette demande.</p>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
         
         {/* Informations client et actions rapides */}
@@ -497,57 +463,157 @@ const LoanDetail = () => {
             </div>
           </div>
           
-          {/* Actions rapides */}
-          <div className="bg-white shadow rounded-lg overflow-hidden">
-            <div className="border-b border-gray-200 px-6 py-4">
-              <h2 className="text-lg font-medium text-gray-900">Actions rapides</h2>
-            </div>
-            
-            <div className="p-6 space-y-4">
-              <button
-                className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                onClick={() => setShowCommentModal(true)}
-              >
-                <FiMessageSquare className="mr-2 -ml-1 h-5 w-5" />
-                Ajouter un commentaire
-              </button>
+          {/* Résumé financier */}
+          {loan.status === 'approuvé' && (
+            <div className="bg-white shadow rounded-lg overflow-hidden mb-6">
+              <div className="border-b border-gray-200 px-6 py-4">
+                <h2 className="text-lg font-medium text-gray-900">Résumé financier</h2>
+              </div>
               
-              <button
-                className="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <FiSend className="mr-2 -ml-1 h-5 w-5" />
-                Envoyer un message au client
-              </button>
-              
-              {loan.status === 'en_attente' && (
-                <>
-                  <button
-                    className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                    onClick={() => {
-                      setStatusChange({ status: 'approuvé', notes: statusChange.notes });
-                      setShowStatusModal(true);
-                    }}
-                  >
-                    <FiCheckCircle className="mr-2 -ml-1 h-5 w-5" />
-                    Approuver la demande
-                  </button>
+              <div className="p-6">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Montant emprunté</span>
+                    <span className="text-sm font-medium text-gray-900">{formatCurrency(loan.amount)}</span>
+                  </div>
                   
-                  <button
-                    className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                    onClick={() => {
-                      setStatusChange({ status: 'rejeté', notes: statusChange.notes });
-                      setShowStatusModal(true);
-                    }}
-                  >
-                    <FiXCircle className="mr-2 -ml-1 h-5 w-5" />
-                    Rejeter la demande
-                  </button>
-                </>
-              )}
+                  {loan.monthly_payment && loan.duration && (
+                    <>
+                      <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span className="text-sm text-gray-600">Total à rembourser</span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {formatCurrency(loan.monthly_payment * loan.duration)}
+                        </span>
+                      </div>
+                      
+                      <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span className="text-sm text-gray-600">Intérêts totaux</span>
+                        <span className="text-sm font-medium text-red-600">
+                          {formatCurrency((loan.monthly_payment * loan.duration) - loan.amount)}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  
+                  {loan.payments && (
+                    <>
+                      <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span className="text-sm text-gray-600">Paiements effectués</span>
+                        <span className="text-sm font-medium text-green-600">
+                          {loan.payments.filter(p => p.status === 'payé').length} / {loan.payments.length}
+                        </span>
+                      </div>
+                      
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-sm text-gray-600">Montant remboursé</span>
+                        <span className="text-sm font-medium text-green-600">
+                          {formatCurrency(
+                            loan.payments
+                              .filter(p => p.status === 'payé')
+                              .reduce((total, p) => total + parseFloat(p.amount), 0)
+                          )}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Indicateurs de performance */}
+      {loan.status === 'approuvé' && loan.payments && loan.payments.length > 0 && (
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="p-5">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <FiCheckCircle className="h-6 w-6 text-green-400" />
+                </div>
+                <div className="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      Taux de ponctualité
+                    </dt>
+                    <dd className="text-lg font-medium text-gray-900">
+                      {Math.round((loan.payments.filter(p => p.status === 'payé').length / loan.payments.length) * 100)}%
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="p-5">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <FiClock className="h-6 w-6 text-yellow-400" />
+                </div>
+                <div className="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      Paiements en retard
+                    </dt>
+                    <dd className="text-lg font-medium text-gray-900">
+                      {loan.payments.filter(p => p.status === 'en_retard').length}
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="p-5">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <FiDollarSign className="h-6 w-6 text-blue-400" />
+                </div>
+                <div className="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      Progression
+                    </dt>
+                    <dd className="text-lg font-medium text-gray-900">
+                      {Math.round((loan.payments.filter(p => p.status === 'payé').length / loan.payments.length) * 100)}%
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="p-5">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <FiCalendar className="h-6 w-6 text-purple-400" />
+                </div>
+                <div className="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      Prochaine échéance
+                    </dt>
+                    <dd className="text-lg font-medium text-gray-900">
+                      {(() => {
+                        const nextPayment = loan.payments.find(p => p.status === 'en_attente');
+                        if (nextPayment) {
+                          const daysUntil = Math.ceil((new Date(nextPayment.due_date) - new Date()) / (1000 * 60 * 60 * 24));
+                          return daysUntil > 0 ? `${daysUntil}j` : 'Échue';
+                        }
+                        return 'Terminé';
+                      })()}
+                    </dd>
+                  </dl>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
       
       {/* Modal pour changer le statut */}
       {showStatusModal && (

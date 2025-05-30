@@ -8,7 +8,6 @@ import {
   FiLogOut,
   FiMenu,
   FiX,
-  FiBell,
   FiList,
   FiDollarSign
 } from 'react-icons/fi';
@@ -201,12 +200,6 @@ const AdminLayout = () => {
               </h1>
             </div>
             <div className="ml-4 flex items-center md:ml-6">
-              {/* Notification button */}
-              <button className="p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                <span className="sr-only">Voir les notifications</span>
-                <FiBell className="h-6 w-6" />
-              </button>
-
               {/* Profile dropdown */}
               <div className="ml-3 relative">
                 <div>

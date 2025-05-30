@@ -446,7 +446,6 @@ const UserForm = () => {
                   }`}
                 >
                   <option value="client">Client</option>
-                  <option value="employe">Employé</option>
                   <option value="admin">Administrateur</option>
                 </select>
               </div>

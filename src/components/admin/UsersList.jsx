@@ -107,8 +107,6 @@ const UsersList = () => {
     switch (role) {
       case 'admin':
         return <span className="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Admin</span>;
-      case 'employe':
-        return <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Employé</span>;
       case 'client':
         return <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Client</span>;
       default:
@@ -186,7 +184,6 @@ const UsersList = () => {
             >
               <option value="all">Tous les rôles</option>
               <option value="admin">Admin</option>
-              <option value="employe">Employé</option>
               <option value="client">Client</option>
             </select>
           </div>
