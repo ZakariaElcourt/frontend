@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiLogIn, FiEye, FiEyeOff, FiAlertCircle } from 'react-icons/fi';
 
 function LoginForm() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -12,11 +13,51 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Fonctions pour gérer les cookies
+  const setCookie = (name, value, days) => {
+    const expires = new Date();
+    expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+    document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/;SameSite=Lax`;
+  };
+
+  const getCookie = (name) => {
+    const nameEQ = name + "=";
+    const ca = document.cookie.split(';');
+    for (let i = 0; i < ca.length; i++) {
+      let c = ca[i];
+      while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+      if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+    }
+    return null;
+  };
+
+  const deleteCookie = (name) => {
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+  };
+
+  // Charger les données sauvegardées au montage du composant
+  useEffect(() => {
+    const rememberedEmail = getCookie('rememberedEmail');
+    const isRemembered = getCookie('rememberLogin') === 'true';
+    
+    if (rememberedEmail && isRemembered) {
+      setFormData(prev => ({
+        ...prev,
+        email: rememberedEmail
+      }));
+      setRememberMe(true);
+    }
+  }, []);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+  };
+
+  const handleRememberChange = (e) => {
+    setRememberMe(e.target.checked);
   };
 
   const handleSubmit = async (e) => {
@@ -37,6 +78,17 @@ function LoginForm() {
 
       if (!response.ok) {
         throw new Error(data.message || 'Erreur de connexion');
+      }
+
+      // Gérer la fonctionnalité "se souvenir de moi"
+      if (rememberMe) {
+        // Sauvegarder l'email et l'état "remember me" pour 30 jours
+        setCookie('rememberedEmail', formData.email, 30);
+        setCookie('rememberLogin', 'true', 30);
+      } else {
+        // Supprimer les cookies si "se souvenir de moi" n'est pas coché
+        deleteCookie('rememberedEmail');
+        deleteCookie('rememberLogin');
       }
 
       // Stocker le token et les informations utilisateur
@@ -142,6 +194,8 @@ function LoginForm() {
             id="remember"
             name="remember"
             type="checkbox"
+            checked={rememberMe}
+            onChange={handleRememberChange}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
           <label htmlFor="remember" className="ml-2 text-gray-600">Se souvenir de moi</label>

@@ -163,6 +163,8 @@ const LoanRequest = () => {
       const income = parseFloat(formData.monthlyIncome);
       if (isNaN(income) || income <= 0) {
         newErrors.monthlyIncome = 'Le revenu doit être positif';
+      } else if (selectedLoanType && selectedLoanType.min_income && income < selectedLoanType.min_income) {
+        newErrors.monthlyIncome = `Revenu insuffisant. Minimum requis: ${selectedLoanType.min_income} DH`;
       }
     }
     
@@ -265,6 +267,14 @@ const LoanRequest = () => {
   
   const monthlyPayment = calculateMonthlyPayment();
   
+  // Fonction pour obtenir le type de prêt sélectionné
+  const getSelectedLoanType = () => {
+    if (!formData.loanType) return null;
+    return loanTypes.find(type => type.id === parseInt(formData.loanType));
+  };
+  
+  const selectedLoanType = getSelectedLoanType();
+  
   // Afficher un indicateur de chargement pour les types de prêts
   if (loadingLoanTypes) {
     return (
@@ -332,6 +342,35 @@ const LoanRequest = () => {
           </div>
           {errors.loanType && <p className="mt-1 text-sm text-red-600">{errors.loanType}</p>}
         </div>
+        
+        {/* Documents nécessaires pour le type de prêt sélectionné */}
+        {selectedLoanType && selectedLoanType.required_documents && (
+          <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <h3 className="text-sm font-medium text-blue-800 mb-2 flex items-center">
+              <FiClipboard className="mr-2 h-4 w-4" />
+              Documents nécessaires pour ce type de prêt
+            </h3>
+            <div className="text-sm text-blue-700">
+              {selectedLoanType.required_documents.split(',').map((doc, index) => (
+                <div key={index} className="flex items-center mb-1">
+                  <span className="w-2 h-2 bg-blue-400 rounded-full mr-2 flex-shrink-0"></span>
+                  <span>{doc.trim()}</span>
+                </div>
+              ))}
+            </div>
+            {selectedLoanType.min_income && (
+              <div className="mt-3 p-2 bg-blue-100 rounded border-l-4 border-blue-400">
+                <p className="text-xs text-blue-800 font-medium">
+                  <FiDollarSign className="inline mr-1 h-3 w-3" />
+                  Revenu minimum requis: {selectedLoanType.min_income} DH/mois
+                </p>
+              </div>
+            )}
+            <p className="mt-2 text-xs text-blue-600">
+              Assurez-vous d'avoir tous ces documents avant de soumettre votre demande.
+            </p>
+          </div>
+        )}
         
         {/* Rangée: Montant et Durée */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
