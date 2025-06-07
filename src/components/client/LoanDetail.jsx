@@ -395,11 +395,8 @@ const LoanDetail = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex-1 min-w-0">
                         <h4 className="text-sm font-medium text-gray-900 truncate">
-                          {doc.document_type}
+                          <strong>{doc.original_name}</strong>
                         </h4>
-                        <p className="mt-1 text-sm text-gray-500">
-                          {doc.original_name}
-                        </p>
                         <p className="mt-1 text-xs text-gray-400">
                           Ajouté le {formatDate(doc.uploaded_at || doc.created_at)}
                         </p>
@@ -645,7 +642,7 @@ const LoanDetail = () => {
             </div>
             <div className="px-6 py-4 bg-gray-50 text-right rounded-b-lg">
               <div className="text-sm text-gray-500">
-                Document du prêt #{loan.id} • Type: {selectedDocument.document_type}
+                Document du prêt #{loan.id}
               </div>
             </div>
           </div>

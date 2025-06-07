@@ -514,10 +514,9 @@ const DocumentsManagement = () => {
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900 truncate max-w-xs">
-                            {doc.original_name || 'Sans nom'}
+                            <strong>{doc.original_name || 'Sans nom'}</strong>
                           </div>
                           <div className="text-xs text-gray-500 mt-0.5 flex items-center">
-                            <span className="mr-2">{doc.document_type || 'Document'}</span>
                             {getStatusBadge(doc.loan_status)}
                           </div>
                         </div>
